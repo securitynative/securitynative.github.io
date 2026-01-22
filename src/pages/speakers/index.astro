@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import Card from '../../components/Card.astro';
 import SectionHeader from '../../components/SectionHeader.astro';
 import { getCollection } from 'astro:content';
+import { avatarSrc } from '../../lib/avatar.ts';
 import '../../styles/pages/simple-page.css';
 
 const speakers = (await getCollection('speakers')).sort((a, b) => a.data.name.localeCompare(b.data.name));
@@ -13,14 +14,13 @@ const speakers = (await getCollection('speakers')).sort((a, b) => a.data.name.lo
 	<div class={["sn-grid", "sn-gridCards"].join(' ')}>
 		{speakers.map((s) => (
 			<Card href={`/speakers/${s.slug}`} eyebrow={s.data.company ?? 'Speaker'} title={s.data.name} description={s.data.bio ?? s.data.title ?? ''} meta="Open →">
-				{s.data.avatarPath ? (
-					<img
-						src={s.data.avatarPath}
-						alt=""
-						loading="lazy"
-						style="width:64px;height:64px;border-radius:16px;object-fit:cover;border:1px solid rgba(120,170,255,0.14);margin-top:12px;"
-					/>
-				) : null}
+				<img
+					src={avatarSrc(s.data.avatarPath, 'speaker')}
+					alt=""
+					loading="lazy"
+					class="sn-cardAvatar"
+					onerror={`this.onerror=null;this.src='${avatarSrc(undefined, 'speaker')}'`}
+				/>
 			</Card>
 		))}
 	</div>

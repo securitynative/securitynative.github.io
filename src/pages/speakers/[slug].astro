@@ -4,6 +4,7 @@ import Card from '../../components/Card.astro';
 import ColorBadge from '../../components/ColorBadge.astro';
 import ResourceLinks from '../../components/ResourceLinks.astro';
 import { getCollection, getEntry } from 'astro:content';
+import { avatarSrc } from '../../lib/avatar.ts';
 import '../../styles/pages/simple-page.css';
 
 export async function getStaticPaths() {
@@ -32,14 +33,13 @@ const { Content } = await speaker.render();
 		{speaker.data.title || speaker.data.company ? (
 			<p>{[speaker.data.title, speaker.data.company].filter(Boolean).join(' · ')}</p>
 		) : null}
-		{speaker.data.avatarPath ? (
-			<img
-				src={speaker.data.avatarPath}
-				alt=""
-				loading="lazy"
-				style="width:96px;height:96px;border-radius:22px;object-fit:cover;border:1px solid rgba(120,170,255,0.14);margin-top: 14px;"
-			/>
-		) : null}
+		<img
+			src={avatarSrc(speaker.data.avatarPath, 'speaker')}
+			alt=""
+			loading="lazy"
+			style="width:96px;height:96px;border-radius:22px;object-fit:cover;border:1px solid rgba(120,170,255,0.14);margin-top: 14px;"
+			onerror={`this.onerror=null;this.src='${avatarSrc(undefined, 'speaker')}'`}
+		/>
 		{speaker.data.badges?.length ? (
 			<div style="margin-top: 12px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
 				{speaker.data.badges.map((b) => <ColorBadge label={b.label} color={b.color} />)}

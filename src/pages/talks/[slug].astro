@@ -5,6 +5,7 @@ import ResourceLinks from '../../components/ResourceLinks.astro';
 import { getCollection, getEntry } from 'astro:content';
 import { formatDateTime, formatDate } from '../../lib/format';
 import { resolveSpeakerEntry, speakerUrlFromEntry } from '../../lib/speakers';
+import { avatarSrc } from '../../lib/avatar.ts';
 import '../../styles/pages/simple-page.css';
 import '../../styles/pages/talk.css';
 
@@ -114,7 +115,13 @@ const { Content } = await talk.render();
 					<a class="sn-sideCard" href={speakerUrlFromEntry(s as any)}>
 						<div class="sn-sideCardInner">
 							<div class="sn-sideCardHeader">
-								{(s as any).data?.avatarPath ? <img class="sn-sideCardAvatar" src={(s as any).data.avatarPath} alt="" loading="lazy" /> : null}
+								<img
+									class="sn-sideCardAvatar"
+									src={avatarSrc((s as any).data?.avatarPath, 'speaker')}
+									alt=""
+									loading="lazy"
+									onerror={`this.onerror=null;this.src='${avatarSrc(undefined, 'speaker')}'`}
+								/>
 								<div>
 									<h3 class="sn-sideCardTitle">{(s as any).data?.name ?? 'Speaker'}</h3>
 									<div class="sn-sideCardMeta">

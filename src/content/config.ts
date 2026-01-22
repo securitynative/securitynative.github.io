@@ -107,6 +107,11 @@ const events = defineCollection({
 
 			// Event recap / stats (used on past events)
 			attendeeCount: z.number().int().nonnegative().optional(),
+			// Optional additional stats (all optional)
+			rsvpCount: z.number().int().nonnegative().optional(),
+			talkCount: z.number().int().nonnegative().optional(),
+			speakerCount: z.number().int().nonnegative().optional(),
+			sponsorCount: z.number().int().nonnegative().optional(),
 
 			// Agenda / time plan (optional). Times are strings to allow "18:00" etc.
 			timePlan: z
@@ -166,6 +171,9 @@ const events = defineCollection({
 					sessionIdToTalk: z.record(reference('talks')).default({}),
 				})
 				.optional(),
+
+			// Optional: hide the recap stats card UI (even if stats exist)
+			hideRecapStats: z.boolean().default(false),
 		}),
 });
 

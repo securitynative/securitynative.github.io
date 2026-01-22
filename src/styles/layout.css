@@ -3,10 +3,15 @@
 	align-items: baseline;
 	justify-content: space-between;
 	gap: 12px;
-	padding-top: 18px;
-	border-top: 1px solid rgba(120, 170, 255, 0.12);
+	padding: 18px 16px;
+	margin-top: 26px;
+	border-radius: 18px;
+	border: 1px solid rgba(120, 170, 255, 0.18);
+	/* Light-blue footer panel only */
+	background: linear-gradient(180deg, rgba(77, 163, 255, 0.14) 0%, rgba(116, 245, 255, 0.10) 100%);
 	color: var(--muted);
 	font-size: 13px;
+	backdrop-filter: blur(6px);
 }
 
 .sn-footerFine {
