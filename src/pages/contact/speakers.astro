@@ -13,7 +13,13 @@ import '../../styles/pages/home.css';
 
 	<section class="sn-contactEntityPanel">
 		<h2>Propose a talk</h2>
-		<form method="post" enctype="multipart/form-data">
+		<p class="sn-formNotice">
+			<strong>Template form:</strong> when you submit, we’ll open your email client with a pre-filled draft.
+			The more detail you include below, the faster we can help you (and the less back-and-forth we’ll need).
+		</p>
+		<form id="contact-form-speakers" data-mailto="contact@securitynative.org" method="post" enctype="multipart/form-data" novalidate>
+			<!-- Honeypot for basic spam mitigation -->
+			<input type="text" name="_gotcha" aria-label="Leave this field empty" autocomplete="off" style="display:none!important" aria-hidden="true" tabindex="-1" />
 			<div class="sn-formGrid">
 				<div class="sn-field">
 					<label for="name">Your name</label>
@@ -54,14 +60,13 @@ import '../../styles/pages/home.css';
 					<input id="duration" name="duration" type="number" min="5" step="5" placeholder="25" />
 				</div>
 				<div class={['sn-field', 'sn-fieldFull'].join(' ')}>
-					<label for="slides">Slides / deck (optional)</label>
-					<input id="slides" name="slides" type="file" accept="application/pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" />
-				</div>
-				<div class={['sn-field', 'sn-fieldFull'].join(' ')}>
 					<label for="links">Links (optional)</label>
 					<input id="links" name="links" placeholder="GitHub, blog post, references…" />
 				</div>
 			</div>
+
+			<!-- Status container (populated by JS) -->
+			<div id="contact-form-status" role="status" aria-live="polite" tabindex="-1" style="margin-top:12px;"></div>
 
 			<div class="sn-formActions">
 				<button class="sn-ctaPrimary" type="submit">Submit proposal</button>
@@ -69,8 +74,14 @@ import '../../styles/pages/home.css';
 			</div>
 		</form>
 
+		<noscript>
+			<p class="sn-muted">JavaScript is disabled — you can still email us at <a href="mailto:contact@securitynative.org?subject=Talk%20proposal">contact@securitynative.org</a>. Please include your name, talk title, and a short abstract.</p>
+		</noscript>
+
 		<div class="sn-formActions">
 			<a class="sn-ctaSecondary" href="/contact/faq#faq-speakers">Read the speaker FAQ →</a>
 		</div>
+
+		<script is:inline type="module" src="/src/scripts/contactForm.client.ts"></script>
 	</section>
 </Layout>

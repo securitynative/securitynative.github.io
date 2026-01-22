@@ -40,6 +40,46 @@
 	outline: none;
 }
 
+/* Make native form controls (especially select dropdowns) readable on dark backgrounds */
+.sn-field select {
+	color-scheme: dark;
+	appearance: none;
+	-webkit-appearance: none;
+	-moz-appearance: none;
+	padding-right: 44px;
+	background-image:
+		linear-gradient(45deg, transparent 50%, rgba(245, 248, 255, 0.8) 50%),
+		linear-gradient(135deg, rgba(245, 248, 255, 0.8) 50%, transparent 50%),
+		linear-gradient(to right, rgba(120, 170, 255, 0.18), rgba(120, 170, 255, 0.06));
+	background-position:
+		calc(100% - 18px) calc(50% - 3px),
+		calc(100% - 12px) calc(50% - 3px),
+		calc(100% - 36px) 50%;
+	background-size: 6px 6px, 6px 6px, 1px 60%;
+	background-repeat: no-repeat;
+}
+
+.sn-field select option,
+.sn-field select optgroup {
+	background: var(--bg1);
+	color: var(--text);
+}
+
+.sn-field select:disabled,
+.sn-field input:disabled,
+.sn-field textarea:disabled {
+	opacity: 0.65;
+	cursor: not-allowed;
+}
+
+.sn-field [aria-invalid="true"] {
+	border-color: rgba(255, 80, 80, 0.35);
+}
+
+.sn-field [aria-invalid="true"]:focus {
+	box-shadow: 0 0 0 3px rgba(255, 80, 80, 0.16);
+}
+
 .sn-field input:focus,
 .sn-field textarea:focus,
 .sn-field select:focus {
@@ -109,6 +149,21 @@
 	color: rgba(230, 238, 255, 0.86);
 	font-size: 14px;
 	line-height: 1.6;
+}
+
+.sn-formNotice {
+	margin: 10px 0 14px;
+	padding: 10px 12px;
+	border-radius: var(--radius-md);
+	background: rgba(255, 255, 255, 0.03);
+	border: 1px solid rgba(120, 170, 255, 0.12);
+	color: rgba(230, 238, 255, 0.86);
+	font-size: 14px;
+	line-height: 1.55;
+}
+
+.sn-formNotice strong {
+	color: rgba(245, 248, 255, 0.95);
 }
 
 @media (max-width: 900px) {

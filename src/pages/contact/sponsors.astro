@@ -13,7 +13,13 @@ import '../../styles/pages/home.css';
 
 	<section class="sn-contactEntityPanel">
 		<h2>Sponsorship inquiry</h2>
-		<form method="post" enctype="multipart/form-data">
+		<p class="sn-formNotice">
+			<strong>Template form:</strong> when you submit, we’ll open your email client with a pre-filled draft.
+			Sharing detailed context (goals, budget range, timelines) helps us respond faster with less back-and-forth.
+		</p>
+		<form id="contact-form-sponsors" data-mailto="contact@securitynative.org" method="post" enctype="multipart/form-data" novalidate>
+			<!-- Honeypot for basic spam mitigation -->
+			<input type="text" name="_gotcha" aria-label="Leave this field empty" autocomplete="off" style="display:none!important" aria-hidden="true" tabindex="-1" />
 			<div class="sn-formGrid">
 				<div class="sn-field">
 					<label for="company">Company / Organization</label>
@@ -35,11 +41,10 @@ import '../../styles/pages/home.css';
 					<label for="message">What are you looking for?</label>
 					<textarea id="message" name="message" placeholder="Tier, booth, recruiting goals, talk interest, budget range…" required></textarea>
 				</div>
-				<div class={['sn-field', 'sn-fieldFull'].join(' ')}>
-					<label for="logo">Logo (optional)</label>
-					<input id="logo" name="logo" type="file" accept="image/*" />
-				</div>
 			</div>
+
+			<!-- Status container (populated by JS) -->
+			<div id="contact-form-status" role="status" aria-live="polite" tabindex="-1" style="margin-top:12px;"></div>
 
 			<div class="sn-formActions">
 				<button class="sn-ctaPrimary" type="submit">Send inquiry</button>
@@ -47,8 +52,14 @@ import '../../styles/pages/home.css';
 			</div>
 		</form>
 
+		<noscript>
+			<p class="sn-muted">JavaScript is disabled — you can still email us directly at <a href="mailto:contact@securitynative.org?subject=Sponsorship%20inquiry">contact@securitynative.org</a>. Please include your company, contact name, and message.</p>
+		</noscript>
+
 		<div class="sn-formActions">
 			<a class="sn-ctaSecondary" href="/contact/faq#faq-sponsors">Read the sponsor FAQ →</a>
 		</div>
+
+		<script is:inline type="module" src="/src/scripts/contactForm.client.ts"></script>
 	</section>
 </Layout>
