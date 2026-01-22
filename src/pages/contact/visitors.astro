@@ -13,7 +13,13 @@ import '../../styles/pages/home.css';
 
 	<section class="sn-contactEntityPanel">
 		<h2>Ask a question</h2>
-		<form method="post">
+		<p class="sn-formNotice">
+			<strong>Template form:</strong> when you submit, we’ll open your email client with a pre-filled draft.
+			Including relevant details (topic, ticket type, accessibility needs, etc.) helps us help you without a lot of back-and-forth.
+		</p>
+		<form id="contact-form-visitors" data-mailto="contact@securitynative.org" method="post" novalidate>
+			<!-- Honeypot for basic spam mitigation -->
+			<input type="text" name="_gotcha" aria-label="Leave this field empty" autocomplete="off" style="display:none!important" aria-hidden="true" tabindex="-1" />
 			<div class="sn-formGrid">
 				<div class="sn-field">
 					<label for="name">Your name</label>
@@ -39,14 +45,23 @@ import '../../styles/pages/home.css';
 				</div>
 			</div>
 
+			<!-- Status container (populated by JS) -->
+			<div id="contact-form-status" role="status" aria-live="polite" tabindex="-1" style="margin-top:12px;"></div>
+
 			<div class="sn-formActions">
 				<button class="sn-ctaPrimary" type="submit">Send</button>
 				<a class="sn-ctaSecondary" href="/contact">Back to contact</a>
 			</div>
 		</form>
 
+		<noscript>
+			<p class="sn-muted">JavaScript is disabled — you can still email us at <a href="mailto:contact@securitynative.org?subject=Visitor%20question">contact@securitynative.org</a>. Please include your name, topic, and message.</p>
+		</noscript>
+
 		<div class="sn-formActions">
 			<a class="sn-ctaSecondary" href="/contact/faq#faq-visitors">Read the visitor FAQ →</a>
 		</div>
+
+		<script is:inline type="module" src="/src/scripts/contactForm.client.ts"></script>
 	</section>
 </Layout>
