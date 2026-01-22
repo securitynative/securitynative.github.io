@@ -1,0 +1,56 @@
+.sn-iconCard {
+	border-radius: 18px;
+	border: 1px solid rgba(120, 170, 255, 0.14);
+	background: rgba(10, 18, 36, 0.45);
+	padding: 14px;
+}
+
+.sn-iconCardHeader {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 10px;
+}
+
+.sn-iconCardIcon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 12px;
+	border: 1px solid rgba(77, 163, 255, 0.22);
+	background: rgba(77, 163, 255, 0.10);
+	color: rgba(235, 244, 255, 0.92);
+}
+
+.sn-iconCardIcon :global(svg) {
+	width: 18px;
+	height: 18px;
+}
+
+.sn-iconCardTitle {
+	margin: 0;
+	font-size: 16px;
+	letter-spacing: -0.02em;
+}
+
+.sn-iconCardBody {
+	color: var(--muted);
+	line-height: 1.65;
+}
+
+.sn-iconCardBody :global(p) {
+	margin: 0;
+}
+
+.sn-iconCardActions {
+	margin-top: 10px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.sn-iconCardActions:empty {
+	display: none;
+}

@@ -5,6 +5,7 @@ import SectionHeader from '../../components/SectionHeader.astro';
 import RoleBadges from '../../components/RoleBadges.astro';
 import ColorBadge from '../../components/ColorBadge.astro';
 import { getCollection } from 'astro:content';
+import { avatarSrc } from '../../lib/avatar.ts';
 import '../../styles/pages/simple-page.css';
 
 type ColoredBadge = { label: string; color?: string };
@@ -37,14 +38,13 @@ const organizers = (await getCollection('organizers')).sort((a, b) => a.data.nam
 						description={o.data.bio ?? ''}
 						meta="Open →"
 					>
-						{o.data.avatarPath ? (
-							<img
-								src={o.data.avatarPath}
-								alt=""
-								loading="lazy"
-								style="width:64px;height:64px;border-radius:16px;object-fit:cover;border:1px solid rgba(120,170,255,0.14);margin-top:12px;"
-							/>
-						) : null}
+						<img
+							src={avatarSrc(o.data.avatarPath, 'organizer')}
+							alt=""
+							loading="lazy"
+							class="sn-cardAvatar"
+							onerror={`this.onerror=null;this.src='${avatarSrc(undefined, 'organizer')}'`}
+						/>
 						{extras.country ? <div class="sn-muted" style="margin:10px 0 0;font-size:13px;">{extras.country}</div> : null}
 						<div style="margin-top: 10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
 							{extras.roleBadges?.length

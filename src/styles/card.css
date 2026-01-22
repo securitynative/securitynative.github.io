@@ -6,12 +6,38 @@
 	overflow: hidden;
 }
 
+/* Slot content should flow normally (esp. avatars).
+   Treat card avatars as centered media elements.
+
+   Use a fixed box (responsive via clamp) so avatars look consistent even if
+   the underlying image resolution varies.
+
+   Note: This is class-based to avoid unintentionally resizing other images
+   that might appear inside a card. */
+.sn-cardAvatar {
+	display: block;
+	width: clamp(112px, 24vw, 148px);
+	height: clamp(112px, 24vw, 148px);
+	margin: 14px auto 0;
+	border-radius: 26px;
+	object-fit: cover;
+	object-position: center;
+	border: 1px solid rgba(120, 170, 255, 0.16);
+	max-width: 100%;
+}
+
 .sn-cardLink,
 .sn-cardBody {
 	display: block;
-	padding: 16px 16px 14px;
+	padding: 18px 18px 16px;
 	text-decoration: none;
 	color: inherit;
+}
+
+/* Give slotted content (avatars, badges, etc.) breathing room above the text. */
+.sn-cardLink > :first-child,
+.sn-cardBody > :first-child {
+	margin-bottom: 12px;
 }
 
 .sn-cardEyebrow {
@@ -19,23 +45,24 @@
 	color: var(--muted);
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
+	margin-top: 2px;
 }
 
 .sn-cardTitle {
-	margin: 8px 0 8px;
+	margin: 10px 0 10px;
 	font-size: 16px;
-	line-height: 1.25;
+	line-height: 1.28;
 	letter-spacing: -0.02em;
 }
 
 .sn-cardDesc {
 	margin: 0;
 	color: var(--muted);
-	line-height: 1.5;
+	line-height: 1.55;
 }
 
 .sn-cardMeta {
-	margin-top: 10px;
+	margin-top: 12px;
 	font-size: 13px;
 	color: rgba(180, 205, 255, 0.85);
 }

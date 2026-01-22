@@ -270,3 +270,28 @@ This repo doesn't include a specific license file by default. When contributing,
 If you'd like, I can:
 - Add a small checklist of content PR requirements (naming conventions, image sizes), or
 - Add example images under `public/uploads/` and example content files to serve as templates.
+
+## Accessibility symbols (locations + events)
+
+Location entries can declare accessibility features via frontmatter. These are shown:
+
+- on the **location page** under “Accessibility”
+- on the **event page** inside the event’s “Location” section (pulled from the referenced location)
+
+### How to add features
+
+In a location markdown file in `src/content/locations/*.md`, add an `accessibility` list:
+
+- `accessibility: ["Wheelchair accessible", "Quiet room"]`
+
+### Symbol mapping
+
+The UI automatically chooses a symbol based on the label text (case-insensitive substring match):
+
+- `♿` if the label contains `wheel` (e.g. “Wheelchair accessible”)
+- `🤫` if the label contains `quiet` (e.g. “Quiet room”)
+- `🦻` if the label contains `hearing` or `caption` (e.g. “Hearing loop”, “Live captions”)
+- `🪜` if the label contains `step` or `stairs` (e.g. “Step-free access”, “No stairs”)
+- `•` fallback for anything else
+
+Tip: keep labels short and user-facing; the matching is flexible so you don’t need an exact vocabulary.

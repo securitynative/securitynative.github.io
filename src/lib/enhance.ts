@@ -39,19 +39,30 @@ export function attachCountUps(root: Document | HTMLElement = document) {
 		const target = Number(el.getAttribute('data-target') || '0');
 		if (!Number.isFinite(target)) return;
 
-		if (reduceMotion || target <= 0) {
+		// Starting value is whatever is currently rendered.
+		// This makes the behaviour robust even if the server-rendered HTML contains
+		// a non-zero placeholder, or if a previous pass already set a value.
+		const from = Number((el.textContent ?? '0').replace(/[^0-9.-]/g, ''));
+		const safeFrom = Number.isFinite(from) ? from : 0;
+
+		if (reduceMotion) {
+			el.textContent = String(Math.max(0, Math.floor(target)));
+			return;
+		}
+
+		// If there's nothing to animate, just set the final value.
+		if (safeFrom === target) {
 			el.textContent = String(Math.max(0, Math.floor(target)));
 			return;
 		}
 
 		const durationMs = 900;
 		const start = performance.now();
-		const from = 0;
 
 		const tick = (t: number) => {
 			const p = Math.min(1, (t - start) / durationMs);
 			const eased = 1 - Math.pow(1 - p, 3);
-			const value = Math.round(from + (target - from) * eased);
+			const value = Math.round(safeFrom + (target - safeFrom) * eased);
 			el.textContent = String(value);
 			if (p < 1) requestAnimationFrame(tick);
 		};

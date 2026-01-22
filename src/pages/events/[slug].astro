@@ -5,6 +5,7 @@ import Badge from '../../components/Badge.astro';
 import Carousel from '../../components/Carousel.astro';
 import EventTimePlan from '../../components/EventTimePlan.astro';
 import SessionizeAgenda from '../../components/SessionizeAgenda.astro';
+import IconCard from '../../components/IconCard.astro';
 import { getCollection, getEntry } from 'astro:content';
 import { formatDate } from '../../lib/format';
 import '../../styles/pages/simple-page.css';
@@ -34,6 +35,15 @@ function statusVariantLocal(status: 'upcoming' | 'past' | 'ongoing') {
 		default:
 			return 'neutral' as const;
 	}
+}
+
+function accessIcon(label: string) {
+	const v = label.toLowerCase();
+	if (v.includes('wheel')) return '♿';
+	if (v.includes('quiet')) return '🤫';
+	if (v.includes('hearing') || v.includes('caption')) return '🦻';
+	if (v.includes('step') || v.includes('stairs')) return '🪜';
+	return '•';
 }
 
 const { slug } = Astro.params;
@@ -73,6 +83,22 @@ const talkUrlBySessionId = Object.fromEntries(
 );
 
 const { Content } = await event.render();
+
+// Recap stats: only show fields that are explicitly set in frontmatter.
+const recapStats = [
+	{ label: 'RSVPs', value: (event.data as any).rsvpCount as number | undefined },
+	{ label: 'Attendees', value: event.data.attendeeCount as number | undefined },
+	{ label: 'Talks', value: (event.data as any).talkCount as number | undefined },
+	{ label: 'Speakers', value: (event.data as any).speakerCount as number | undefined },
+	{ label: 'Sponsors', value: (event.data as any).sponsorCount as number | undefined },
+].filter((s) => typeof s.value === 'number');
+
+const hideRecapStats = Boolean((event.data as any).hideRecapStats);
+const showRecapStatsCard = !hideRecapStats && recapStats.length > 0;
+
+// Show recap section if it's a past event and either there are photos or (non-hidden) stats.
+const showRecap = status === 'past' && ((event.data.galleryPaths?.length ?? 0) > 0 || showRecapStatsCard);
+const isRecapMode = status === 'past';
 ---
 
 <Layout>
@@ -102,35 +128,53 @@ const { Content } = await event.render();
 		</div>
 	</section>
 
-	<section class="block">
-		<div style="display:flex; gap:8px; flex-wrap:wrap;">
-			{event.data.registrationUrl ? (
-				<a class="sn-button" href={event.data.registrationUrl} target="_blank" rel="noreferrer">Registration</a>
-			) : null}
-			{event.data.ticketUrl ? (
-				<a class="sn-button" href={event.data.ticketUrl} target="_blank" rel="noreferrer">Tickets</a>
-			) : null}
-			{event.data.cfpUrl ? (
-				<a class="sn-button" href={event.data.cfpUrl} target="_blank" rel="noreferrer">CFP</a>
-			) : null}
-			{event.data.scheduleUrl ? (
-				<a class="sn-button" href={event.data.scheduleUrl} target="_blank" rel="noreferrer">Schedule</a>
-			) : null}
-		</div>
-	</section>
+	{!isRecapMode && (event.data.registrationUrl || event.data.ticketUrl || event.data.cfpUrl || event.data.scheduleUrl) ? (
+		<section class="block">
+			<IconCard title="Actions" icon="ticket">
+				<p>Registration links, tickets, and important event pages.</p>
+				<Fragment slot="actions">
+					{event.data.registrationUrl ? (
+						<a class="sn-button" href={event.data.registrationUrl} target="_blank" rel="noreferrer">Registration</a>
+					) : null}
+					{event.data.ticketUrl ? (
+						<a class="sn-button" href={event.data.ticketUrl} target="_blank" rel="noreferrer">Tickets</a>
+					) : null}
+					{event.data.cfpUrl ? (
+						<a class="sn-button" href={event.data.cfpUrl} target="_blank" rel="noreferrer">CFP</a>
+					) : null}
+					{event.data.scheduleUrl ? (
+						<a class="sn-button" href={event.data.scheduleUrl} target="_blank" rel="noreferrer">Schedule</a>
+					) : null}
+				</Fragment>
+			</IconCard>
+		</section>
+	) : null}
 
 	{locationEntry ? (
 		<section class="block">
-			<h2>Location</h2>
-			<p class="sn-muted">
-				{[locationEntry.data.address, locationEntry.data.city, locationEntry.data.country].filter(Boolean).join(', ') || 'See location page for details.'}
-			</p>
-			<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top: 10px;">
-				{locationEntry.data.mapsUrl ? (
-					<a class="sn-button" href={locationEntry.data.mapsUrl} target="_blank" rel="noreferrer">Open map</a>
+			<IconCard title="Location" icon="map">
+				<p>
+					{[locationEntry.data.address, locationEntry.data.city, locationEntry.data.country].filter(Boolean).join(', ') || 'See location page for details.'}
+				</p>
+
+				{locationEntry.data.accessibility?.length ? (
+					<div style="display:flex; flex-wrap:wrap; gap:10px; margin-top: 12px;">
+						{locationEntry.data.accessibility.map((a: string) => (
+							<div style="display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:14px; border:1px solid rgba(120,170,255,0.14); background: rgba(10,18,36,0.45);">
+								<span aria-hidden="true" style="width: 20px; text-align:center;">{accessIcon(a)}</span>
+								<span>{a}</span>
+							</div>
+						))}
+					</div>
 				) : null}
-				<a class="sn-button" href={`/locations/${locationEntry.slug}`}>View location details</a>
-			</div>
+
+				<Fragment slot="actions">
+					{!isRecapMode && locationEntry.data.mapsUrl ? (
+						<a class="sn-button" href={locationEntry.data.mapsUrl} target="_blank" rel="noreferrer">Open map</a>
+					) : null}
+					<a class="sn-button" href={`/locations/${locationEntry.slug}`}>View location details</a>
+				</Fragment>
+			</IconCard>
 		</section>
 	) : null}
 
@@ -159,18 +203,30 @@ const { Content } = await event.render();
 
 	{!sessionizeEnabled ? <EventTimePlan items={timePlanResolved} /> : null}
 
-	{status === 'past' && (event.data.attendeeCount || (event.data.galleryPaths?.length ?? 0) > 0) ? (
+	{showRecap ? (
 		<section class="block">
 			<h2>Recap</h2>
-			<div class="sn-recap">
-				{typeof event.data.attendeeCount === 'number' ? (
-					<div class="sn-recapStat">
-						<div class="sn-recapLabel">Attendees</div>
-						<div class="sn-recapValue" data-sn-countup data-target={event.data.attendeeCount}>0</div>
-					</div>
+			<div class={['sn-recapLayout', showRecapStatsCard ? '' : 'sn-recapLayout--noAside'].join(' ')}>
+				<div>
+					{event.data.galleryPaths?.length ? <Carousel id={`event-${event.slug}`} photos={event.data.galleryPaths} /> : null}
+				</div>
+
+				{showRecapStatsCard ? (
+					<aside class="sn-recapAside">
+						<div class="sn-recapCard">
+							<h3 class="sn-recapCardTitle">Stats</h3>
+							<div class="sn-recap">
+								{recapStats.map((s) => (
+									<div class="sn-recapStat">
+										<div class="sn-recapLabel">{s.label}</div>
+										<div class="sn-recapValue" data-sn-countup data-target={s.value}>0</div>
+									</div>
+								))}
+							</div>
+						</div>
+					</aside>
 				) : null}
 			</div>
-			{event.data.galleryPaths?.length ? <Carousel id={`event-${event.slug}`} photos={event.data.galleryPaths} /> : null}
 		</section>
 	) : null}
 
@@ -198,19 +254,79 @@ const { Content } = await event.render();
 
 	<section class="block">
 		<h2>Talks</h2>
-		<p class="sn-muted">Talks linked to this event (automatic via frontmatter).</p>
 		<div class={["sn-grid", "sn-gridCards"].join(' ')}>
 			{talksForEvent.map((t) => (
 				<Card href={`/talks/${t.slug}`} eyebrow={t.data.format ?? 'talk'} title={t.data.title} description={t.data.summary ?? ''} meta="Open →" />
 			))}
 			{talksForEvent.length === 0 ? (
-				<Card eyebrow="No talks yet" title="Add talks" description="Create talk entries and set event: this event’s slug." />
+				<Card eyebrow="No talks yet" title="Check back soon" description="We’ll publish the agenda here once it’s ready." />
 			) : null}
 		</div>
 	</section>
 
+	<style>
+
+		.sn-recapLayout {
+			display: grid;
+			grid-template-columns: 1fr 280px;
+			gap: 14px;
+			align-items: start;
+		}
+		.sn-recapLayout--noAside {
+			grid-template-columns: 1fr;
+		}
+		.sn-recapAside {
+			position: sticky;
+			top: 16px;
+		}
+		.sn-recapCard {
+			border-radius: 18px;
+			border: 1px solid rgba(120, 170, 255, 0.14);
+			background: rgba(10, 18, 36, 0.45);
+			padding: 14px 14px 12px;
+		}
+		.sn-recapCardTitle {
+			margin: 2px 0 12px;
+			font-size: 14px;
+			letter-spacing: -0.01em;
+			color: rgba(235, 244, 255, 0.95);
+		}
+		.sn-recap {
+			display: grid;
+			gap: 10px;
+		}
+		.sn-recapStat {
+			display: grid;
+			gap: 4px;
+			padding: 10px 12px;
+			border-radius: 14px;
+			border: 1px solid rgba(120, 170, 255, 0.10);
+			background: rgba(18, 34, 64, 0.45);
+		}
+		.sn-recapLabel {
+			color: var(--muted);
+			font-size: 12px;
+			font-weight: 650;
+			letter-spacing: -0.01em;
+		}
+		.sn-recapValue {
+			font-size: 26px;
+			font-weight: 800;
+			letter-spacing: -0.02em;
+			color: rgba(235, 244, 255, 0.96);
+		}
+		@media (max-width: 900px) {
+			.sn-recapLayout {
+				grid-template-columns: 1fr;
+			}
+			.sn-recapAside {
+				position: static;
+			}
+		}
+	</style>
+
 	<script type="module">
-		import { attachCarousels, attachCountUps } from '../../lib/enhance';
+		import { attachCarousels, attachCountUps } from '/src/lib/enhance.ts';
 		attachCarousels();
 		attachCountUps();
 	</script>

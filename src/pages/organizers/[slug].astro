@@ -5,6 +5,7 @@ import RoleBadges from '../../components/RoleBadges.astro';
 import ColorBadge from '../../components/ColorBadge.astro';
 import ResourceLinks from '../../components/ResourceLinks.astro';
 import { getCollection, getEntry } from 'astro:content';
+import { avatarSrc } from '../../lib/avatar.ts';
 import '../../styles/pages/simple-page.css';
 
 type ColoredBadge = { label: string; color?: string };
@@ -43,14 +44,13 @@ const { Content } = await organizer.render();
 				</div>
 			</div>
 
-			{organizer.data.avatarPath ? (
-				<img
-					src={organizer.data.avatarPath}
-					alt=""
-					loading="lazy"
-					style="width:112px;height:112px;aspect-ratio:1 / 1;border-radius:22px;object-fit:cover;border:1px solid rgba(120,170,255,0.14);flex:0 0 auto;"
-				/>
-			) : null}
+			<img
+				src={avatarSrc(organizer.data.avatarPath, 'organizer')}
+				alt=""
+				loading="lazy"
+				style="width:112px;height:112px;aspect-ratio:1 / 1;border-radius:22px;object-fit:cover;border:1px solid rgba(120,170,255,0.14);flex:0 0 auto;"
+				onerror={`this.onerror=null;this.src='${avatarSrc(undefined, 'organizer')}'`}
+			/>
 		</div>
 	</section>
 
