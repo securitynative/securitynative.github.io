@@ -1,0 +1,39 @@
+---
+import Layout from '../layouts/Layout.astro';
+import '../styles/pages/simple-page.css';
+import '../styles/pages/contact.css';
+---
+
+<Layout title="Contact — securitynative" description="Contact securitynative as a sponsor, speaker, or visitor.">
+	<section class="sn-intro">
+		<h1>Contact</h1>
+		<p class="sn-muted">Choose what fits best. Each page has the right FAQ and a form.</p>
+	</section>
+
+	<section class="sn-contactPanel" aria-labelledby="contact-infos">
+		<h2 id="contact-infos" class="sn-contactHeading">Get in touch</h2>
+		<div class={["sn-grid", "sn-contactGrid"].join(' ')}>
+			<a class={["sn-contactBtn", "sn-contactBtnPrimary"].join(' ')} href="/contact/sponsors">
+				<div class="sn-contactLabel">Sponsors</div>
+				<div class="sn-contactHint">Partnerships, packages, invoicing, logo placement.</div>
+				<div class="sn-contactCta">Open sponsor info →</div>
+			</a>
+
+			<a class="sn-contactBtn" href="/contact/speakers">
+				<div class="sn-contactLabel">Speakers</div>
+				<div class="sn-contactHint">Propose a talk, speaker support, content questions.</div>
+				<div class="sn-contactCta">Open speaker info →</div>
+			</a>
+
+			<a class="sn-contactBtn" href="/contact/visitors">
+				<div class="sn-contactLabel">Visitors</div>
+				<div class="sn-contactHint">Tickets, accessibility, schedule, venue logistics.</div>
+				<div class="sn-contactCta">Open visitor info →</div>
+			</a>
+		</div>
+
+		<div style="margin-top: 12px; display:flex; justify-content:flex-end;">
+			<a class="sn-button" href="/contact/faq">Read the FAQ →</a>
+		</div>
+	</section>
+</Layout>

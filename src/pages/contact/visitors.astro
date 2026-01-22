@@ -1,0 +1,52 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import '../../styles/pages/simple-page.css';
+import '../../styles/pages/contact-entity.css';
+import '../../styles/pages/home.css';
+---
+
+<Layout title="Visitors — Contact — securitynative" description="Visitor questions and support.">
+	<section class="sn-intro">
+		<h1>Visitors</h1>
+		<p class="sn-muted">Questions about tickets, accessibility, schedule, and venue details.</p>
+	</section>
+
+	<section class="sn-contactEntityPanel">
+		<h2>Ask a question</h2>
+		<form method="post">
+			<div class="sn-formGrid">
+				<div class="sn-field">
+					<label for="name">Your name</label>
+					<input id="name" name="name" required />
+				</div>
+				<div class="sn-field">
+					<label for="email">Email</label>
+					<input id="email" name="email" type="email" required />
+				</div>
+				<div class={['sn-field', 'sn-fieldFull'].join(' ')}>
+					<label for="topic">Topic</label>
+					<select id="topic" name="topic">
+						<option value="tickets">Tickets</option>
+						<option value="schedule">Schedule</option>
+						<option value="accessibility">Accessibility</option>
+						<option value="venue">Venue</option>
+						<option value="other">Other</option>
+					</select>
+				</div>
+				<div class={['sn-field', 'sn-fieldFull'].join(' ')}>
+					<label for="message">Message</label>
+					<textarea id="message" name="message" required></textarea>
+				</div>
+			</div>
+
+			<div class="sn-formActions">
+				<button class="sn-ctaPrimary" type="submit">Send</button>
+				<a class="sn-ctaSecondary" href="/contact">Back to contact</a>
+			</div>
+		</form>
+
+		<div class="sn-formActions">
+			<a class="sn-ctaSecondary" href="/contact/faq#faq-visitors">Read the visitor FAQ →</a>
+		</div>
+	</section>
+</Layout>

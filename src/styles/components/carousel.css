@@ -1,0 +1,67 @@
+.sn-carousel {
+	display: grid;
+	gap: 10px;
+}
+
+.sn-carouselImg {
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	object-fit: cover;
+	border-radius: 16px;
+	border: 1px solid rgba(120, 170, 255, 0.14);
+	display: block;
+}
+
+.sn-carouselControls {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.sn-carouselBtn {
+	width: 38px;
+	height: 38px;
+	border-radius: 12px;
+	border: 1px solid rgba(120, 170, 255, 0.14);
+	background: rgba(255, 255, 255, 0.05);
+	color: rgba(235, 244, 255, 0.92);
+	cursor: pointer;
+}
+
+.sn-carouselBtn:hover {
+	background: rgba(255, 255, 255, 0.07);
+}
+
+.sn-carouselDots {
+	display: flex;
+	gap: 6px;
+	flex: 1;
+	justify-content: center;
+	flex-wrap: wrap;
+}
+
+.sn-carouselDot {
+	width: 10px;
+	height: 10px;
+	border-radius: 999px;
+	border: 1px solid rgba(235, 244, 255, 0.25);
+	background: transparent;
+	cursor: pointer;
+}
+
+.sn-carouselDot.is-active {
+	background: rgba(235, 244, 255, 0.85);
+}
+
+@media (max-width: 520px) {
+	.sn-carouselControls {
+		gap: 8px;
+	}
+
+	.sn-carouselBtn {
+		width: 36px;
+		height: 36px;
+		border-radius: 12px;
+	}
+}

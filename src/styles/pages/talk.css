@@ -1,0 +1,87 @@
+.sn-talkLayout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 320px;
+	gap: 18px;
+	align-items: start;
+}
+
+.sn-talkMain {
+	min-width: 0;
+}
+
+.sn-talkAside {
+	min-width: 0;
+	display: grid;
+	gap: 14px;
+	position: sticky;
+	top: 16px;
+}
+
+/* Sidebar cards */
+.sn-sideCard {
+	display: block;
+	text-decoration: none;
+	color: inherit;
+}
+
+.sn-sideCardInner {
+	padding: 14px;
+	border-radius: var(--radius-md);
+	border: 1px solid rgba(120, 170, 255, 0.15);
+	background: linear-gradient(180deg, rgba(18, 34, 64, 0.78) 0%, rgba(10, 18, 36, 0.75) 100%);
+	box-shadow: var(--shadow-soft);
+}
+
+.sn-sideCardHeader {
+	display: flex;
+	gap: 12px;
+	align-items: flex-start;
+}
+
+.sn-sideCardAvatar {
+	width: 56px;
+	height: 56px;
+	border-radius: 16px;
+	object-fit: cover;
+	border: 1px solid rgba(120, 170, 255, 0.14);
+	flex: 0 0 auto;
+}
+
+.sn-sideCardTitle {
+	margin: 0;
+	font-size: 15px;
+	line-height: 1.3;
+	letter-spacing: -0.01em;
+}
+
+.sn-sideCardMeta {
+	margin-top: 4px;
+	color: var(--muted);
+	font-size: 13px;
+	line-height: 1.45;
+}
+
+.sn-sideCardBody {
+	margin-top: 10px;
+	color: var(--muted);
+	font-size: 13px;
+	line-height: 1.55;
+	display: -webkit-box;
+	-webkit-line-clamp: 4;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.sn-sideCard:hover .sn-sideCardInner {
+	background: rgba(77, 163, 255, 0.06);
+}
+
+@media (max-width: 900px) {
+	.sn-talkLayout {
+		grid-template-columns: 1fr;
+	}
+
+	.sn-talkAside {
+		position: static;
+	}
+}

@@ -1,0 +1,68 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import '../../styles/pages/simple-page.css';
+import '../../styles/pages/contact-entity.css';
+---
+
+<Layout title="FAQ — Contact — securitynative" description="Frequently asked questions.">
+	<section class="sn-intro">
+		<h1>FAQ</h1>
+		<p class="sn-muted">Quick answers for sponsors, speakers, and visitors.</p>
+	</section>
+
+	<section class="sn-faq" aria-labelledby="faq-general">
+		<h2 id="faq-general">General</h2>
+		<div class="sn-faqList">
+			<details class="sn-faqItem">
+				<summary class="sn-faqSummary">How often do you run events?</summary>
+				<div class="sn-faqBody">We aim for roughly every 3 months, depending on venue availability and volunteer capacity.</div>
+			</details>
+			<details class="sn-faqItem">
+				<summary class="sn-faqSummary">Is there a code of conduct?</summary>
+				<div class="sn-faqBody">Yes. We keep things friendly, inclusive, and professional.</div>
+			</details>
+		</div>
+	</section>
+
+	<section class="sn-faq" aria-labelledby="faq-visitors">
+		<h2 id="faq-visitors">Visitors</h2>
+		<div class="sn-faqList">
+			<details class="sn-faqItem">
+				<summary class="sn-faqSummary">Where do I get tickets?</summary>
+				<div class="sn-faqBody">Check the latest event page for the ticket link. If it’s sold out, we’ll mention it there too.</div>
+			</details>
+			<details class="sn-faqItem">
+				<summary class="sn-faqSummary">Is the venue accessible?</summary>
+				<div class="sn-faqBody">We try to choose accessible venues and list accessibility notes on the event page.</div>
+			</details>
+		</div>
+	</section>
+
+	<section class="sn-faq" aria-labelledby="faq-speakers">
+		<h2 id="faq-speakers">Speakers</h2>
+		<div class="sn-faqList">
+			<details class="sn-faqItem">
+				<summary class="sn-faqSummary">Do you accept first-time speakers?</summary>
+				<div class="sn-faqBody">Yes. We can help with shaping the talk and doing a rehearsal.</div>
+			</details>
+			<details class="sn-faqItem">
+				<summary class="sn-faqSummary">What topics work best?</summary>
+				<div class="sn-faqBody">Practical engineering/security: lessons learned, detection, response, hardening, and trade-offs.</div>
+			</details>
+		</div>
+	</section>
+
+	<section class="sn-faq" aria-labelledby="faq-sponsors">
+		<h2 id="faq-sponsors">Sponsors</h2>
+		<div class="sn-faqList">
+			<details class="sn-faqItem">
+				<summary class="sn-faqSummary">Do you offer different tiers?</summary>
+				<div class="sn-faqBody">Yes. Packages typically include visibility, optional booth space, and optional stage time (no sales pitches).</div>
+			</details>
+			<details class="sn-faqItem">
+				<summary class="sn-faqSummary">Can sponsors give a talk?</summary>
+				<div class="sn-faqBody">Yes, if it’s educational and technical. We don’t do product demos or recruiting pitches on stage.</div>
+			</details>
+		</div>
+	</section>
+</Layout>

@@ -1,0 +1,29 @@
+---
+import '../styles/components/carousel.css';
+
+const { photos, id = 'carousel' } = Astro.props as { photos?: string[]; id?: string };
+const safe = (photos ?? []).slice(0, 10);
+
+const json = JSON.stringify(safe);
+---
+
+{safe.length ? (
+	<div class="sn-carousel" data-sn-carousel={id}>
+		<img class="sn-carouselImg" src={safe[0]} alt="Event photo 1" loading="lazy" />
+		<div class="sn-carouselControls">
+			<button class="sn-carouselBtn" type="button" data-prev aria-label="Previous photo">‹</button>
+			<div class="sn-carouselDots">
+				{safe.map((_, idx) => (
+					<button
+						class={['sn-carouselDot', idx === 0 ? 'is-active' : ''].join(' ')}
+						type="button"
+						data-i={idx}
+						aria-label={`Photo ${idx + 1}`}
+					/>
+				))}
+			</div>
+			<button class="sn-carouselBtn" type="button" data-next aria-label="Next photo">›</button>
+		</div>
+		<script type="application/json" data-photos set:html={json}></script>
+	</div>
+) : null}

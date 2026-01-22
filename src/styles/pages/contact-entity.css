@@ -1,0 +1,118 @@
+.sn-contactEntityPanel {
+	margin-top: 18px;
+	padding: 16px;
+	border-radius: var(--radius-lg);
+	background: rgba(10, 18, 36, 0.50);
+	border: 1px solid rgba(120, 170, 255, 0.12);
+	backdrop-filter: blur(10px);
+}
+
+.sn-formGrid {
+	display: grid;
+	grid-template-columns: repeat(12, 1fr);
+	gap: 12px;
+}
+
+.sn-field {
+	grid-column: span 6;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.sn-fieldFull {
+	grid-column: span 12;
+}
+
+.sn-field label {
+	font-size: 13px;
+	color: var(--muted);
+}
+
+.sn-field input,
+.sn-field textarea,
+.sn-field select {
+	padding: 12px 14px;
+	border-radius: 14px;
+	background: rgba(255, 255, 255, 0.04);
+	border: 1px solid rgba(120, 170, 255, 0.14);
+	color: var(--text);
+	outline: none;
+}
+
+.sn-field input:focus,
+.sn-field textarea:focus,
+.sn-field select:focus {
+	border-color: rgba(77, 163, 255, 0.28);
+	box-shadow: 0 0 0 3px rgba(77, 163, 255, 0.12);
+}
+
+.sn-field textarea {
+	min-height: 120px;
+	resize: vertical;
+}
+
+.sn-formActions {
+	margin-top: 12px;
+	display: flex;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.sn-faq {
+	margin-top: 18px;
+	padding: 16px;
+	border-radius: var(--radius-lg);
+	background: rgba(10, 18, 36, 0.40);
+	border: 1px solid rgba(120, 170, 255, 0.10);
+	backdrop-filter: blur(10px);
+}
+
+.sn-faq h2 {
+	margin: 0 0 8px;
+}
+
+.sn-faqLead {
+	margin: 0 0 12px;
+	color: var(--muted);
+	font-size: 14px;
+	line-height: 1.55;
+}
+
+.sn-faqList {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.sn-faqItem {
+	border-radius: var(--radius-md);
+	background: rgba(255, 255, 255, 0.03);
+	border: 1px solid rgba(120, 170, 255, 0.12);
+	padding: 10px 12px;
+}
+
+.sn-faqItem[open] {
+	background: rgba(77, 163, 255, 0.05);
+	border-color: rgba(77, 163, 255, 0.18);
+}
+
+.sn-faqSummary {
+	cursor: pointer;
+	font-weight: 650;
+	letter-spacing: -0.01em;
+	color: rgba(240, 246, 255, 0.95);
+}
+
+.sn-faqBody {
+	margin-top: 8px;
+	color: rgba(230, 238, 255, 0.86);
+	font-size: 14px;
+	line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+	.sn-field {
+		grid-column: span 12;
+	}
+}

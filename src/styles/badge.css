@@ -1,0 +1,52 @@
+.sn-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 650;
+	letter-spacing: -0.01em;
+	border: 1px solid rgba(120, 170, 255, 0.18);
+	background: rgba(255, 255, 255, 0.04);
+	color: rgba(230, 240, 255, 0.92);
+	white-space: nowrap;
+}
+
+.sn-badge--neutral {
+	background: rgba(255, 255, 255, 0.04);
+	border-color: rgba(120, 170, 255, 0.16);
+}
+
+.sn-badge--info {
+	background: rgba(77, 163, 255, 0.14);
+	border-color: rgba(77, 163, 255, 0.26);
+}
+
+.sn-badge--success {
+	background: rgba(56, 189, 248, 0.10);
+	border-color: rgba(94, 234, 212, 0.22);
+}
+
+.sn-badge--warning {
+	background: rgba(251, 191, 36, 0.10);
+	border-color: rgba(251, 191, 36, 0.22);
+}
+
+.sn-badge--danger {
+	background: rgba(244, 63, 94, 0.10);
+	border-color: rgba(244, 63, 94, 0.22);
+}
+
+.sn-badge--blue {
+	background: linear-gradient(135deg, rgba(77, 163, 255, 0.22) 0%, rgba(43, 108, 255, 0.16) 100%);
+	border-color: rgba(77, 163, 255, 0.28);
+}
+
+/* GitHub-style colored badge (NOT a link): provide --sn-badge-color */
+.sn-badge--color {
+	--sn-badge-color: #6e7681;
+	background: color-mix(in srgb, var(--sn-badge-color) 16%, transparent);
+	border-color: color-mix(in srgb, var(--sn-badge-color) 36%, rgba(120, 170, 255, 0.18));
+	color: rgba(238, 244, 255, 0.92);
+}

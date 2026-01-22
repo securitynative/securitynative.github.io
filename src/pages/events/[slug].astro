@@ -1,0 +1,217 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Card from '../../components/Card.astro';
+import Badge from '../../components/Badge.astro';
+import Carousel from '../../components/Carousel.astro';
+import EventTimePlan from '../../components/EventTimePlan.astro';
+import SessionizeAgenda from '../../components/SessionizeAgenda.astro';
+import { getCollection, getEntry } from 'astro:content';
+import { formatDate } from '../../lib/format';
+import '../../styles/pages/simple-page.css';
+
+// Client-side enhancers are imported inside the inline <script> below
+
+export async function getStaticPaths() {
+	const events = await getCollection('events');
+	return events.map((e) => ({ params: { slug: e.slug } }));
+}
+
+function getEventStatusLocal(params: { dateStart: Date; dateEnd?: Date }) {
+	const now = new Date();
+	const start = params.dateStart;
+	const end = params.dateEnd ?? params.dateStart;
+	if (now < start) return 'upcoming' as const;
+	if (now > end) return 'past' as const;
+	return 'ongoing' as const;
+}
+
+function statusVariantLocal(status: 'upcoming' | 'past' | 'ongoing') {
+	switch (status) {
+		case 'upcoming':
+			return 'info' as const;
+		case 'ongoing':
+			return 'success' as const;
+		default:
+			return 'neutral' as const;
+	}
+}
+
+const { slug } = Astro.params;
+const event = await getEntry('events', slug!);
+if (!event) throw new Error(`Event not found: ${slug}`);
+
+const locationSlug = event.data.location?.id ? event.data.location.id.split('/')[1] : null;
+const locationEntry = locationSlug ? await getEntry('locations', locationSlug) : null;
+const status = getEventStatusLocal({ dateStart: event.data.dateStart, dateEnd: event.data.dateEnd });
+
+const allTalks = await getCollection('talks');
+const eventRefId = `events/${event.slug}`;
+const talksForEvent = allTalks
+	.filter((t) => t.data.event?.id === eventRefId)
+	.sort((a, b) => (a.data.dateTime ? +a.data.dateTime : 0) - (b.data.dateTime ? +b.data.dateTime : 0));
+
+const talksById = new Map(allTalks.map((t) => [t.id, t]));
+
+// Resolve optional talk links inside timePlan (reference objects -> entries)
+const timePlanResolved = (event.data.timePlan ?? []).map((p) => {
+	const ref = p.talk as any;
+	const talkEntry = ref?.id ? talksById.get(ref.id) : null;
+	const title = talkEntry?.data?.title ? talkEntry.data.title : p.title;
+	const description = talkEntry ? p.description : p.description;
+	return { ...p, title, description, talk: talkEntry };
+});
+
+const sessionizeEnabled = Boolean(event.data.sessionize?.enabled && event.data.sessionize?.id);
+const sessionizeTimezone = event.data.sessionize?.timezone ?? event.data.timezone;
+const sessionizeView = event.data.sessionize?.view ?? 'GridSmart';
+const talkUrlBySessionId = Object.fromEntries(
+	Object.entries(event.data.sessionize?.sessionIdToTalk ?? {}).flatMap(([sessionId, talkRef]) => {
+		const ref: any = talkRef as any;
+		const entry = ref?.id ? talksById.get(ref.id) : null;
+		return entry?.slug ? [[sessionId, `/talks/${entry.slug}`]] : [];
+	}),
+);
+
+const { Content } = await event.render();
+---
+
+<Layout>
+	<section class="sn-intro">
+		<h1>{event.data.title}</h1>
+		{event.data.subtitle ? <p>{event.data.subtitle}</p> : null}
+		<p class="sn-muted">
+			{formatDate(event.data.dateStart)}{event.data.dateEnd ? ` — ${formatDate(event.data.dateEnd)}` : ''}
+			{locationEntry ? ` · ${locationEntry.data?.name ?? ''}` : ''}
+		</p>
+	</section>
+
+	<section class="block">
+		<div class="sn-eventMeta">
+			<div class="sn-eventMetaRow">
+				<span class="sn-eventChip"><span class="sn-eventChipK">Status</span><span class="sn-eventChipV"><Badge label={status} variant={statusVariantLocal(status)} /></span></span>
+				{event.data.edition ? <span class="sn-eventChip"><span class="sn-eventChipK">Edition</span><span class="sn-eventChipV">{event.data.edition}</span></span> : null}
+				{event.data.cfpOpen ? <span class="sn-eventChip"><span class="sn-eventChipK">CFP</span><span class="sn-eventChipV">Open</span></span> : null}
+				{typeof event.data.capacity === 'number' ? <span class="sn-eventChip"><span class="sn-eventChipK">Capacity</span><span class="sn-eventChipV">{event.data.capacity}</span></span> : null}
+			</div>
+			<div class="sn-eventMetaRow">
+				{locationEntry?.slug ? (
+					<span class="sn-eventChip"><span class="sn-eventChipK">Location</span><span class="sn-eventChipV"><a class="sn-eventChipLink" href={`/locations/${locationEntry.slug}`}>{locationEntry.data.name}</a></span></span>
+				) : null}
+				{event.data.timezone ? <span class="sn-eventChip"><span class="sn-eventChipK">Timezone</span><span class="sn-eventChipV">{event.data.timezone}</span></span> : null}
+			</div>
+		</div>
+	</section>
+
+	<section class="block">
+		<div style="display:flex; gap:8px; flex-wrap:wrap;">
+			{event.data.registrationUrl ? (
+				<a class="sn-button" href={event.data.registrationUrl} target="_blank" rel="noreferrer">Registration</a>
+			) : null}
+			{event.data.ticketUrl ? (
+				<a class="sn-button" href={event.data.ticketUrl} target="_blank" rel="noreferrer">Tickets</a>
+			) : null}
+			{event.data.cfpUrl ? (
+				<a class="sn-button" href={event.data.cfpUrl} target="_blank" rel="noreferrer">CFP</a>
+			) : null}
+			{event.data.scheduleUrl ? (
+				<a class="sn-button" href={event.data.scheduleUrl} target="_blank" rel="noreferrer">Schedule</a>
+			) : null}
+		</div>
+	</section>
+
+	{locationEntry ? (
+		<section class="block">
+			<h2>Location</h2>
+			<p class="sn-muted">
+				{[locationEntry.data.address, locationEntry.data.city, locationEntry.data.country].filter(Boolean).join(', ') || 'See location page for details.'}
+			</p>
+			<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top: 10px;">
+				{locationEntry.data.mapsUrl ? (
+					<a class="sn-button" href={locationEntry.data.mapsUrl} target="_blank" rel="noreferrer">Open map</a>
+				) : null}
+				<a class="sn-button" href={`/locations/${locationEntry.slug}`}>View location details</a>
+			</div>
+		</section>
+	) : null}
+
+	{event.data.heroImagePath ? (
+		<section class="block">
+			<img
+				src={event.data.heroImagePath}
+				alt=""
+				style="width:100%; height:auto; border-radius: 18px; border: 1px solid rgba(120,170,255,0.14); display:block;"
+				loading="lazy"
+			/>
+		</section>
+	) : null}
+
+	<section class="content">
+		<Content />
+	</section>
+
+	<SessionizeAgenda
+		sessionizeId={event.data.sessionize?.id}
+		enabled={sessionizeEnabled}
+		timezone={sessionizeTimezone}
+		view={sessionizeView}
+		talkUrlBySessionId={talkUrlBySessionId}
+	/>
+
+	{!sessionizeEnabled ? <EventTimePlan items={timePlanResolved} /> : null}
+
+	{status === 'past' && (event.data.attendeeCount || (event.data.galleryPaths?.length ?? 0) > 0) ? (
+		<section class="block">
+			<h2>Recap</h2>
+			<div class="sn-recap">
+				{typeof event.data.attendeeCount === 'number' ? (
+					<div class="sn-recapStat">
+						<div class="sn-recapLabel">Attendees</div>
+						<div class="sn-recapValue" data-sn-countup data-target={event.data.attendeeCount}>0</div>
+					</div>
+				) : null}
+			</div>
+			{event.data.galleryPaths?.length ? <Carousel id={`event-${event.slug}`} photos={event.data.galleryPaths} /> : null}
+		</section>
+	) : null}
+
+	{event.data.links?.length ? (
+		<section class="block">
+			<h2>Links</h2>
+			<div class={["sn-grid", "sn-gridCards"].join(' ')}>
+				{event.data.links.map((l) => (
+					<Card href={l.url} eyebrow="Link" title={l.label} description={l.url} meta="Open →" />
+				))}
+			</div>
+		</section>
+	) : null}
+
+	{event.data.sponsors?.length ? (
+		<section class="block">
+			<h2>Sponsors</h2>
+			<div class={["sn-grid", "sn-gridCards"].join(' ')}>
+				{event.data.sponsors.map((s) => (
+					<Card href={s.url} eyebrow={s.tier ?? 'Sponsor'} title={s.name} description={s.url ?? ''} meta="Open →" />
+				))}
+			</div>
+		</section>
+	) : null}
+
+	<section class="block">
+		<h2>Talks</h2>
+		<p class="sn-muted">Talks linked to this event (automatic via frontmatter).</p>
+		<div class={["sn-grid", "sn-gridCards"].join(' ')}>
+			{talksForEvent.map((t) => (
+				<Card href={`/talks/${t.slug}`} eyebrow={t.data.format ?? 'talk'} title={t.data.title} description={t.data.summary ?? ''} meta="Open →" />
+			))}
+			{talksForEvent.length === 0 ? (
+				<Card eyebrow="No talks yet" title="Add talks" description="Create talk entries and set event: this event’s slug." />
+			) : null}
+		</div>
+	</section>
+
+	<script type="module">
+		import { attachCarousels, attachCountUps } from '../../lib/enhance';
+		attachCarousels();
+		attachCountUps();
+	</script>
+</Layout>

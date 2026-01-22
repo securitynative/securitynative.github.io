@@ -1,0 +1,29 @@
+/* Prevent card/text overlaps by ensuring blocks wrap and grids collapse cleanly */
+
+.sn-grid {
+	min-width: 0;
+}
+
+.sn-card,
+.sn-cardLink,
+.sn-cardBody {
+	min-width: 0;
+}
+
+.sn-cardTitle,
+.sn-cardDesc,
+.sn-intro h1,
+.sn-intro p {
+	overflow-wrap: anywhere;
+	word-break: break-word;
+}
+
+/* Make long badge rows wrap */
+.sn-badgeRow {
+	flex-wrap: wrap;
+}
+
+/* Ensure panels don't overflow */
+.sn-panel {
+	min-width: 0;
+}

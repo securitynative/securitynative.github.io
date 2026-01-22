@@ -1,0 +1,13 @@
+---
+import '../styles/badge.css';
+
+const { label, variant = 'neutral', title } = Astro.props as {
+	label: string;
+	variant?: 'neutral' | 'info' | 'success' | 'warning' | 'danger' | 'blue';
+	title?: string;
+};
+
+const cls = ['sn-badge', `sn-badge--${variant}`].join(' ');
+---
+
+<span class={cls} title={title}>{label}</span>

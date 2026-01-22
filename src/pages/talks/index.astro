@@ -1,0 +1,31 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import FilterList, { type FilterListItem } from '../../components/FilterList.astro';
+import { getCollection } from 'astro:content';
+import '../../styles/pages/simple-page.css';
+
+const talks = (await getCollection('talks'))
+	.slice()
+	.sort((a, b) => (b.data.dateTime ? +b.data.dateTime : 0) - (a.data.dateTime ? +a.data.dateTime : 0));
+
+const items: FilterListItem[] = talks.map((t) => ({
+	title: t.data.title,
+	href: `/talks/${t.slug}`,
+	eyebrow: t.data.format ?? 'talk',
+	description: t.data.summary ?? '',
+	tags: [...(t.data.tags ?? []), t.data.language ?? ''],
+}));
+---
+
+<Layout title="Talks — securitynative" description="All talks, linked to speakers and venues.">
+	<section class="sn-intro">
+		<h1>Talks</h1>
+		<p class="sn-muted">Search across all talks.</p>
+	</section>
+
+	<section class="block">
+		<SectionHeader title="All talks" description="Search by title, format, and tags." />
+		<FilterList items={items} placeholder="Search talks…" emptyLabel="No talks match your search." />
+	</section>
+</Layout>

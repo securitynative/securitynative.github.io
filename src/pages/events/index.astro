@@ -1,0 +1,63 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import Badge from '../../components/Badge.astro';
+import FilterList, { type FilterListItem } from '../../components/FilterList.astro';
+import { getCollection } from 'astro:content';
+import { formatDate } from '../../lib/format';
+import '../../styles/pages/simple-page.css';
+
+function getEventStatusLocal(params: { dateStart: Date; dateEnd?: Date }) {
+	const now = new Date();
+	const start = params.dateStart;
+	const end = params.dateEnd ?? params.dateStart;
+	if (now < start) return 'upcoming' as const;
+	if (now > end) return 'past' as const;
+	return 'ongoing' as const;
+}
+
+function statusVariantLocal(status: 'upcoming' | 'past' | 'ongoing') {
+	switch (status) {
+		case 'upcoming':
+			return 'info' as const;
+		case 'ongoing':
+			return 'success' as const;
+		default:
+			return 'neutral' as const;
+	}
+}
+
+const events = (await getCollection('events')).sort((a, b) => +b.data.dateStart - +a.data.dateStart);
+
+const items: FilterListItem[] = events.map((e) => {
+	const status = getEventStatusLocal({ dateStart: e.data.dateStart, dateEnd: e.data.dateEnd });
+	return {
+		title: e.data.title,
+		href: `/events/${e.slug}`,
+		eyebrow: `${formatDate(e.data.dateStart)} · ${status}`,
+		description: e.data.subtitle ?? 'Open event',
+		tags: [status, e.data.edition ?? ''],
+	};
+});
+---
+
+<Layout title="Events — securitynative" description="All event editions.">
+	<section class="sn-intro">
+		<h1>Events</h1>
+		<p class="sn-muted">Upcoming, ongoing, and past editions.</p>
+	</section>
+
+	<section class="block">
+		<SectionHeader title="All events" description="Search by title, date, and status." />
+		<FilterList items={items} placeholder="Search events…" emptyLabel="No events match your search." />
+	</section>
+
+	<section class="block">
+		<SectionHeader title="Legend" description="Event status badges." />
+		<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+			{(['upcoming', 'ongoing', 'past'] as const).map((s) => (
+				<Badge label={s} variant={statusVariantLocal(s)} />
+			))}
+		</div>
+	</section>
+</Layout>

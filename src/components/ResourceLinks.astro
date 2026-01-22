@@ -1,0 +1,71 @@
+---
+import Card from './Card.astro';
+import IconLink from './IconLink.astro';
+import '../styles/components/resource-links.css';
+
+type Social = {
+	website?: string;
+	linkedin?: string;
+	twitter?: string;
+	github?: string;
+	mastodon?: string;
+	bluesky?: string;
+	youtube?: string;
+	instagram?: string;
+};
+
+type Resource = { label: string; url: string };
+
+const {
+	social,
+	email,
+	resources = [],
+	resourceTitle = 'Links',
+} = Astro.props as {
+	social?: Social;
+	email?: string;
+	resources?: Resource[];
+	resourceTitle?: string;
+};
+
+function hostLabel(url: string) {
+	try {
+		return new URL(url).hostname.replace(/^www\./, '');
+	} catch {
+		return url;
+	}
+}
+
+const socialItems: Array<{ href: string; label: string }> = [];
+if (social?.website) socialItems.push({ href: social.website, label: 'Website' });
+if (social?.linkedin) socialItems.push({ href: social.linkedin, label: 'LinkedIn' });
+if (social?.github) socialItems.push({ href: social.github, label: 'GitHub' });
+if (social?.twitter) socialItems.push({ href: social.twitter, label: 'Twitter' });
+if (social?.mastodon) socialItems.push({ href: social.mastodon, label: 'Mastodon' });
+if (social?.bluesky) socialItems.push({ href: social.bluesky, label: 'Bluesky' });
+if (social?.youtube) socialItems.push({ href: social.youtube, label: 'YouTube' });
+if (social?.instagram) socialItems.push({ href: social.instagram, label: 'Instagram' });
+---
+
+{socialItems.length || email ? (
+	<section class="block">
+		<h2>Connect</h2>
+		<div class="sn-linkRow">
+			{email ? <IconLink href={`mailto:${email}`} label="Email" newTab={false} /> : null}
+			{socialItems.map((i) => (
+				<IconLink href={i.href} label={i.label} />
+			))}
+		</div>
+	</section>
+) : null}
+
+{resources.length ? (
+	<section class="block">
+		<h2>{resourceTitle}</h2>
+		<div class={['sn-grid', 'sn-gridCards'].join(' ')}>
+			{resources.map((r) => (
+				<Card href={r.url} eyebrow={hostLabel(r.url)} title={r.label} description={r.url} meta="Open →" />
+			))}
+		</div>
+	</section>
+) : null}

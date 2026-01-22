@@ -1,0 +1,165 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ColorBadge from '../../components/ColorBadge.astro';
+import ResourceLinks from '../../components/ResourceLinks.astro';
+import { getCollection, getEntry } from 'astro:content';
+import { formatDateTime, formatDate } from '../../lib/format';
+import { resolveSpeakerEntry, speakerUrlFromEntry } from '../../lib/speakers';
+import '../../styles/pages/simple-page.css';
+import '../../styles/pages/talk.css';
+
+export async function getStaticPaths() {
+	const talks = await getCollection('talks');
+	return talks.map((t) => ({ params: { slug: t.slug } }));
+}
+
+const { slug } = Astro.params;
+const talk = await getEntry('talks', slug!);
+if (!talk) throw new Error(`Talk not found: ${slug}`);
+
+const eventSlug = talk.data.event?.id ? talk.data.event.id.split('/')[1] : null;
+const locationSlug = talk.data.location?.id ? talk.data.location.id.split('/')[1] : null;
+
+const event = eventSlug ? await getEntry('events', eventSlug) : null;
+const location = locationSlug ? await getEntry('locations', locationSlug) : null;
+
+const speakerRefs = talk.data.speakers;
+const speakers = (await Promise.all(speakerRefs.map((r) => resolveSpeakerEntry(r as any, getEntry)))).filter(Boolean);
+const eventShort = (event?.data?.subtitle ?? '').toString();
+
+const { Content } = await talk.render();
+---
+
+<Layout title={`${talk.data.title} — securitynative`} description={talk.data.summary ?? undefined}>
+	<div class="sn-talkLayout">
+		<div class="sn-talkMain">
+			<section class="sn-intro">
+				<h1>{talk.data.title}</h1>
+				{talk.data.subtitle ? <p>{talk.data.subtitle}</p> : null}
+				{talk.data.summary && !talk.data.subtitle ? <p>{talk.data.summary}</p> : null}
+				{talk.data.badges?.length ? (
+					<div style="margin-top: 12px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+						{talk.data.badges.map((b) => <ColorBadge label={b.label} color={b.color} />)}
+					</div>
+				) : null}
+			</section>
+
+			<section class="block">
+				<div class="sn-talkMeta">
+					<div class="sn-talkMetaRow">
+						<span class="sn-talkChip"><span class="sn-talkChipK">Type</span><span class="sn-talkChipV">{talk.data.format}</span></span>
+						{talk.data.durationMinutes ? <span class="sn-talkChip"><span class="sn-talkChipK">Duration</span><span class="sn-talkChipV">{talk.data.durationMinutes} min</span></span> : null}
+						{talk.data.track ? <span class="sn-talkChip"><span class="sn-talkChipK">Track</span><span class="sn-talkChipV">{talk.data.track}</span></span> : null}
+						{talk.data.room ? <span class="sn-talkChip"><span class="sn-talkChipK">Room</span><span class="sn-talkChipV">{talk.data.room}</span></span> : null}
+						{talk.data.language ? <span class="sn-talkChip"><span class="sn-talkChipK">Language</span><span class="sn-talkChipV">{talk.data.language}</span></span> : null}
+						{talk.data.dateTime ? <span class="sn-talkChip"><span class="sn-talkChipK">Time</span><span class="sn-talkChipV">{formatDateTime(talk.data.dateTime)}</span></span> : null}
+					</div>
+					<div class="sn-talkMetaRow">
+						<span class="sn-talkChip">
+							<span class="sn-talkChipK">Speaker</span>
+							<span class="sn-talkChipV">
+								{speakers.length ? (
+									speakers.map((s, i) => (
+										<>
+											{i ? ', ' : ''}
+											<a class="sn-talkChipLink" href={speakerUrlFromEntry(s as any)}>{(s as any).data.name}</a>
+										</>
+									))
+								) : (
+									'—'
+								)}
+							</span>
+						</span>
+						{event?.slug && event?.data?.title ? (
+							<span class="sn-talkChip">
+								<span class="sn-talkChipK">Event</span>
+								<span class="sn-talkChipV">
+									<a class="sn-talkChipLink" href={`/events/${event.slug}`}>{event.data.title}</a>
+									{event.data?.dateStart ? ` (${formatDate(event.data.dateStart)})` : null}
+								</span>
+							</span>
+						) : null}
+						{location?.slug && location?.data?.name ? (
+							<span class="sn-talkChip">
+								<span class="sn-talkChipK">Location</span>
+								<span class="sn-talkChipV"><a class="sn-talkChipLink" href={`/locations/${location.slug}`}>{location.data.name}</a></span>
+							</span>
+						) : null}
+					</div>
+				</div>
+			</section>
+
+			<section class="content">
+				<Content />
+			</section>
+
+			<ResourceLinks
+				resourceTitle="Materials"
+				resources={[
+					...(talk.data.slidesPdfPath ? [{ label: 'Slides (PDF)', url: talk.data.slidesPdfPath }] : []),
+					...(talk.data.slidesUrl ? [{ label: 'Slides (link)', url: talk.data.slidesUrl }] : []),
+					...(talk.data.videoUrl ? [{ label: 'Video', url: talk.data.videoUrl }] : []),
+					...(talk.data.codeUrl ? [{ label: 'Code', url: talk.data.codeUrl }] : []),
+					...(talk.data.notesUrl ? [{ label: 'Notes', url: talk.data.notesUrl }] : []),
+					...((talk.data.resources ?? []).map((r) => ({ label: r.label, url: r.url }))),
+				]}
+			/>
+
+		</div>
+
+		<aside class="sn-talkAside">
+			{speakers.map((s) => {
+				const bio = ((s as any).data?.bio ?? '').toString();
+				return (
+					<a class="sn-sideCard" href={speakerUrlFromEntry(s as any)}>
+						<div class="sn-sideCardInner">
+							<div class="sn-sideCardHeader">
+								{(s as any).data?.avatarPath ? <img class="sn-sideCardAvatar" src={(s as any).data.avatarPath} alt="" loading="lazy" /> : null}
+								<div>
+									<h3 class="sn-sideCardTitle">{(s as any).data?.name ?? 'Speaker'}</h3>
+									<div class="sn-sideCardMeta">
+										{[(s as any).data?.title, (s as any).data?.company].filter(Boolean).join(' · ') || 'Speaker profile'}
+									</div>
+								</div>
+							</div>
+							{bio ? <div class="sn-sideCardBody">{bio}</div> : null}
+						</div>
+					</a>
+				);
+			})}
+
+			{event?.slug ? (
+				<a class="sn-sideCard" href={`/events/${event.slug}`}>
+					<div class="sn-sideCardInner">
+						<div>
+							<h3 class="sn-sideCardTitle">{event?.data?.title ?? 'Event'}</h3>
+							<div class="sn-sideCardMeta">
+								{event?.data?.dateStart ? formatDate(event.data.dateStart) : ''}
+								{location?.data?.name ? ` · ${location.data.name}` : ''}
+							</div>
+						</div>
+						{eventShort ? <div class="sn-sideCardBody">{eventShort}</div> : null}
+					</div>
+				</a>
+			) : null}
+		</aside>
+	</div>
+
+	<style>
+		.sn-talkMeta { display: grid; gap: 10px; }
+		.sn-talkMetaRow { display: flex; flex-wrap: wrap; gap: 10px; }
+		.sn-talkChip {
+			display: inline-flex;
+			align-items: baseline;
+			gap: 8px;
+			padding: 10px 12px;
+			border-radius: 14px;
+			border: 1px solid rgba(120, 170, 255, 0.14);
+			background: rgba(10, 18, 36, 0.45);
+		}
+		.sn-talkChipK { color: var(--muted); font-size: 12px; font-weight: 650; letter-spacing: -0.01em; }
+		.sn-talkChipV { color: rgba(235,244,255,0.95); font-size: 14px; font-weight: 650; letter-spacing: -0.01em; }
+		.sn-talkChipLink { color: inherit; text-decoration: none; border-bottom: 1px solid rgba(120,170,255,0.28); }
+		.sn-talkChipLink:hover { border-bottom-color: rgba(120,170,255,0.6); }
+	</style>
+</Layout>

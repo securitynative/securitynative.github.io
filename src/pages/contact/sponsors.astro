@@ -1,0 +1,54 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import '../../styles/pages/simple-page.css';
+import '../../styles/pages/contact-entity.css';
+import '../../styles/pages/home.css';
+---
+
+<Layout title="Sponsors — Contact — securitynative" description="Sponsorship information and inquiry form.">
+	<section class="sn-intro">
+		<h1>Sponsors</h1>
+		<p class="sn-muted">Partnerships that support a volunteer-run community event.</p>
+	</section>
+
+	<section class="sn-contactEntityPanel">
+		<h2>Sponsorship inquiry</h2>
+		<form method="post" enctype="multipart/form-data">
+			<div class="sn-formGrid">
+				<div class="sn-field">
+					<label for="company">Company / Organization</label>
+					<input id="company" name="company" required />
+				</div>
+				<div class="sn-field">
+					<label for="website">Company URL</label>
+					<input id="website" name="website" type="url" placeholder="https://" />
+				</div>
+				<div class="sn-field">
+					<label for="name">Contact name</label>
+					<input id="name" name="name" required />
+				</div>
+				<div class="sn-field">
+					<label for="email">Contact email</label>
+					<input id="email" name="email" type="email" required />
+				</div>
+				<div class={['sn-field', 'sn-fieldFull'].join(' ')}>
+					<label for="message">What are you looking for?</label>
+					<textarea id="message" name="message" placeholder="Tier, booth, recruiting goals, talk interest, budget range…" required></textarea>
+				</div>
+				<div class={['sn-field', 'sn-fieldFull'].join(' ')}>
+					<label for="logo">Logo (optional)</label>
+					<input id="logo" name="logo" type="file" accept="image/*" />
+				</div>
+			</div>
+
+			<div class="sn-formActions">
+				<button class="sn-ctaPrimary" type="submit">Send inquiry</button>
+				<a class="sn-ctaSecondary" href="/contact">Back to contact</a>
+			</div>
+		</form>
+
+		<div class="sn-formActions">
+			<a class="sn-ctaSecondary" href="/contact/faq#faq-sponsors">Read the sponsor FAQ →</a>
+		</div>
+	</section>
+</Layout>

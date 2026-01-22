@@ -1,0 +1,18 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Card from '../../components/Card.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import { getCollection } from 'astro:content';
+import '../../styles/pages/simple-page.css';
+
+const locations = (await getCollection('locations')).sort((a, b) => a.data.name.localeCompare(b.data.name));
+---
+
+<Layout title="Locations — securitynative" description="Venues and host locations.">
+	<SectionHeader title="Locations" description="Venues referenced by events and talks." />
+	<div class={["sn-grid", "sn-gridCards"].join(' ')}>
+		{locations.map((l) => (
+			<Card href={`/locations/${l.slug}`} eyebrow={l.data.city ?? 'Location'} title={l.data.name} description={l.data.address ?? ''} meta="Open →" />
+		))}
+	</div>
+</Layout>

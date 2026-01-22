@@ -1,0 +1,99 @@
+.sn-intro {
+	padding: 12px 0 10px;
+}
+
+.sn-intro h1 {
+	margin: 10px 0 10px;
+	font-size: 36px;
+	letter-spacing: -0.03em;
+}
+
+.sn-intro p {
+	margin: 0;
+	color: var(--muted);
+	line-height: 1.7;
+	max-width: 70ch;
+}
+
+.sn-muted {
+	color: var(--muted);
+	line-height: 1.7;
+	margin: 6px 0 14px;
+	max-width: 78ch;
+}
+
+.content {
+	max-width: 78ch;
+}
+
+.content :global(p),
+.content :global(li) {
+	color: var(--muted);
+	line-height: 1.7;
+}
+
+.sn-gridCards .sn-card {
+	grid-column: span 4;
+}
+
+@media (max-width: 900px) {
+	.sn-gridCards .sn-card {
+		grid-column: span 6;
+	}
+}
+
+@media (max-width: 520px) {
+	.sn-gridCards .sn-card {
+		grid-column: span 12;
+	}
+}
+
+.block {
+	margin-top: 18px;
+}
+
+/* Event meta chips (used on event detail pages) */
+.sn-eventMeta {
+	display: grid;
+	gap: 10px;
+}
+
+.sn-eventMetaRow {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.sn-eventChip {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	padding: 10px 12px;
+	border-radius: 14px;
+	border: 1px solid rgba(120, 170, 255, 0.14);
+	background: rgba(10, 18, 36, 0.45);
+}
+
+.sn-eventChipK {
+	color: var(--muted);
+	font-size: 12px;
+	font-weight: 650;
+	letter-spacing: -0.01em;
+}
+
+.sn-eventChipV {
+	color: rgba(235, 244, 255, 0.95);
+	font-size: 14px;
+	font-weight: 650;
+	letter-spacing: -0.01em;
+}
+
+.sn-eventChipLink {
+	color: inherit;
+	text-decoration: none;
+	border-bottom: 1px solid rgba(120, 170, 255, 0.28);
+}
+
+.sn-eventChipLink:hover {
+	border-bottom-color: rgba(120, 170, 255, 0.6);
+}

@@ -1,0 +1,36 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Card from '../../components/Card.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import { getCollection } from 'astro:content';
+import { formatDate } from '../../lib/format';
+import '../../styles/pages/simple-page.css';
+
+const entries = await getCollection<'news'>('news');
+
+const byDateDesc = entries
+	.slice()
+	.sort((a, b) => (+b.data.date - +a.data.date) || (b.data.priority ?? 0) - (a.data.priority ?? 0));
+---
+
+<Layout title="News — securitynative" description="Updates, announcements, and calls to action.">
+	<section class="sn-intro">
+		<h1>News</h1>
+		<p>Updates, announcements, and calls to action.</p>
+	</section>
+
+	<section class="block">
+		<SectionHeader title="All updates" description={`${byDateDesc.length} post${byDateDesc.length === 1 ? '' : 's'}`} />
+		<div class={['sn-grid', 'sn-gridCards'].join(' ')}>
+			{byDateDesc.map((n) => (
+				<Card
+					href={`/news/${n.slug}`}
+					eyebrow={formatDate(n.data.date)}
+					title={n.data.title}
+					description={n.data.summary ?? ''}
+					meta="Open →"
+				/>
+			))}
+		</div>
+	</section>
+</Layout>

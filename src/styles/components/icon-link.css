@@ -1,0 +1,47 @@
+.sn-linkRow {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 10px;
+}
+
+.sn-iconLink {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	padding: 10px 12px;
+	border-radius: 999px;
+	text-decoration: none;
+	background: rgba(255, 255, 255, 0.04);
+	border: 1px solid rgba(120, 170, 255, 0.14);
+	color: rgba(235, 244, 255, 0.95);
+	min-height: 40px;
+	transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+}
+
+.sn-iconLink:hover {
+	transform: translateY(-1px);
+	background: rgba(77, 163, 255, 0.06);
+	border-color: rgba(77, 163, 255, 0.22);
+}
+
+.sn-iconLinkIcon {
+	width: 18px;
+	height: 18px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: rgba(210, 230, 255, 0.95);
+}
+
+.sn-iconLinkIcon svg {
+	width: 18px;
+	height: 18px;
+	display: block;
+}
+
+.sn-iconLinkLabel {
+	font-size: 14px;
+	font-weight: 650;
+	letter-spacing: -0.01em;
+}

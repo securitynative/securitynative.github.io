@@ -1,0 +1,29 @@
+---
+import Badge from './Badge.astro';
+
+const { roles } = Astro.props as { roles?: string[] };
+
+function variantForRole(role: string) {
+	const r = role.toLowerCase();
+	if (r.includes('lead')) return 'blue';
+	if (r.includes('program') || r.includes('speaker')) return 'info';
+	if (r.includes('sponsor') || r.includes('partner')) return 'success';
+	if (r.includes('ops') || r.includes('logistics')) return 'warning';
+	return 'neutral';
+}
+---
+
+<div class="sn-badgeRow">
+	{(roles ?? []).map((role) => (
+		<Badge label={role} variant={variantForRole(role)} />
+	))}
+</div>
+
+<style>
+	.sn-badgeRow {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		align-items: center;
+	}
+</style>

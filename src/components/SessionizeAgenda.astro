@@ -1,0 +1,37 @@
+---
+// Client-side agenda rendering from Sessionize GridSmart.
+// Keep this component SSR-friendly: it renders a placeholder, then hydrates in the browser.
+
+const { sessionizeId, enabled, timezone, talkUrlBySessionId, view } = Astro.props as {
+	sessionizeId?: string;
+	enabled?: boolean;
+	timezone?: string;
+	talkUrlBySessionId?: Record<string, string>;
+	view?: string;
+};
+
+const shouldRender = Boolean(enabled && sessionizeId);
+const resolvedView = view && view.length ? view : 'GridSmart';
+
+// Fetch directly from Sessionize in the browser.
+const url = sessionizeId
+	? `https://sessionize.com/api/v2/${encodeURIComponent(sessionizeId)}/view/${encodeURIComponent(resolvedView)}`
+	: null;
+
+const talkUrlMapJson = talkUrlBySessionId ? JSON.stringify(talkUrlBySessionId) : '';
+---
+
+{shouldRender ? (
+	<section
+		class="block"
+		data-sn-sessionize
+		data-sessionize-url={url}
+		data-timezone={timezone ?? ''}
+		data-talk-url-map={talkUrlMapJson}
+	>
+		<h2>Agenda</h2>
+		<p class="sn-muted" style="margin-top:6px;">Loading agenda…</p>
+		<div class="sn-sessionize" aria-live="polite" hidden></div>
+		<script type="module" src="/src/scripts/sessionizeAgenda.client.ts"></script>
+	</section>
+) : null}

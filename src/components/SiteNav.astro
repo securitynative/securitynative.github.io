@@ -1,0 +1,67 @@
+---
+import '../styles/nav.css';
+
+const links = [
+	{ href: '/', label: 'Home' },
+	{ href: '/about', label: 'About' },
+	{ href: '/archive', label: 'Archive' },
+	{ href: '/contact', label: 'Contact' },
+];
+
+const { currentPath } = Astro.props;
+---
+
+<nav class="sn-nav" data-open="false">
+	<a class="sn-brand" href="/">
+		<span class="sn-brandMark" aria-hidden="true"></span>
+		<span>securitynative</span>
+	</a>
+
+	<button class="sn-navToggle" type="button" aria-label="Open menu" aria-expanded="false">
+		<svg class="sn-navMenuIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+			<path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+		</svg>
+	</button>
+
+	<div class="sn-navLinks">
+		{links.map((l) => (
+			<a
+				class={
+					[
+						'sn-navLink',
+						currentPath === l.href ? 'sn-navLinkActive' : '',
+					]
+						.filter(Boolean)
+						.join(' ')
+				}
+				href={l.href}
+			>
+				{l.label}
+			</a>
+		))}
+	</div>
+
+	<script is:inline>
+		(() => {
+			const nav = document.currentScript?.closest('nav');
+			if (!(nav instanceof HTMLElement)) return;
+			const btn = nav.querySelector('button.sn-navToggle');
+			const links = nav.querySelectorAll('a.sn-navLink');
+			if (!(btn instanceof HTMLButtonElement)) return;
+
+			function setOpen(open) {
+				nav.dataset.open = open ? 'true' : 'false';
+				btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+				btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+			}
+
+			btn.addEventListener('click', () => {
+				setOpen(nav.dataset.open !== 'true');
+			});
+
+			links.forEach((a) => {
+				a.addEventListener('click', () => setOpen(false));
+			});
+		})();
+	</script>
+</nav>

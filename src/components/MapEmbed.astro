@@ -1,0 +1,45 @@
+---
+const { lat, lng, zoom = 15, title = 'Map' } = Astro.props as {
+	lat: number;
+	lng: number;
+	zoom?: number;
+	title?: string;
+};
+
+// OpenStreetMap embed
+const bbox = (() => {
+	const delta = 0.01;
+	const left = lng - delta;
+	const right = lng + delta;
+	const top = lat + delta;
+	const bottom = lat - delta;
+	return `${left}%2C${bottom}%2C${right}%2C${top}`;
+})();
+
+const src = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat}%2C${lng}`;
+---
+
+<div class="sn-map">
+	<iframe
+		title={title}
+		class="sn-mapFrame"
+		src={src}
+		loading="lazy"
+		referrerpolicy="no-referrer-when-downgrade"
+	></iframe>
+</div>
+
+<style>
+	.sn-map {
+		border-radius: 18px;
+		overflow: hidden;
+		border: 1px solid rgba(120, 170, 255, 0.14);
+		background: rgba(10, 18, 36, 0.5);
+	}
+	.sn-mapFrame {
+		width: 100%;
+		height: min(380px, 56vh);
+		border: 0;
+		display: block;
+	}
+</style>

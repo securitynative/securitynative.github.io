@@ -1,0 +1,36 @@
+---
+import SiteNav from '../components/SiteNav.astro';
+import '../styles/global.css';
+import '../styles/layout.css';
+import '../styles/mobile-safety.css';
+import '../styles/components/sessionize-agenda.css';
+
+const { title = 'securitynative', description } = Astro.props;
+const currentPath = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{title}</title>
+		{description ? <meta name="description" content={description} /> : null}
+	</head>
+	<body>
+		<div class="sn-bg" aria-hidden="true"></div>
+		<div class="sn-wrap">
+			<SiteNav currentPath={currentPath} />
+			<main class="sn-main">
+				<slot />
+			</main>
+			<footer class="sn-footer">
+				<div>© {new Date().getFullYear()} securitynative</div>
+				<div class="sn-footerFine">Volunteer-run cyber security event.</div>
+			</footer>
+		</div>
+	</body>
+</html>
+

@@ -1,0 +1,70 @@
+---
+import Card from './Card.astro';
+
+const { items } = Astro.props as {
+	items?: Array<{ time: string; title: string; description?: string; talk?: any }>;
+};
+
+const plan = items ?? [];
+---
+
+{plan.length ? (
+	<section class="block">
+		<h2>Time plan</h2>
+		<div class="sn-plan">
+			{plan.map((p) => (
+				<div class="sn-planRow">
+					<div class="sn-planTime">{p.time}</div>
+					<div class="sn-planBody">
+						<div class="sn-planTitle">{p.title}</div>
+						{p.description ? <div class="sn-planDesc">{p.description}</div> : null}
+						{p.talk?.slug ? (
+							<div style="margin-top:10px">
+								<Card
+									href={`/talks/${p.talk.slug}`}
+									eyebrow="Talk"
+									title={p.talk.data?.title ?? 'Open talk'}
+									description={p.talk.data?.summary ?? ''}
+									meta="Open →"
+								/>
+							</div>
+						) : null}
+					</div>
+				</div>
+			))}
+		</div>
+	</section>
+) : null}
+
+<style>
+	.sn-plan {
+		display: grid;
+		gap: 12px;
+		margin-top: 10px;
+	}
+	.sn-planRow {
+		display: grid;
+		grid-template-columns: 78px 1fr;
+		gap: 12px;
+		align-items: start;
+	}
+	.sn-planTime {
+		font-variant-numeric: tabular-nums;
+		color: rgba(210, 225, 245, 0.85);
+	}
+	.sn-planTitle {
+		font-weight: 700;
+		letter-spacing: -0.01em;
+	}
+	.sn-planDesc {
+		margin-top: 4px;
+		color: var(--muted);
+		line-height: 1.6;
+	}
+
+	@media (max-width: 520px) {
+		.sn-planRow {
+			grid-template-columns: 64px 1fr;
+		}
+	}
+</style>

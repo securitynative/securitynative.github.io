@@ -1,0 +1,44 @@
+.sn-sectionHeader {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 16px;
+	margin: 0 0 14px;
+}
+
+.sn-sectionHeader h2 {
+	margin: 0;
+	font-size: 20px;
+	letter-spacing: -0.02em;
+}
+
+.sn-sectionHeader p {
+	margin: 6px 0 0;
+	color: var(--muted);
+	max-width: 70ch;
+}
+
+.sn-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 10px 12px;
+	border-radius: 12px;
+	background: rgba(77, 163, 255, 0.16);
+	border: 1px solid rgba(77, 163, 255, 0.25);
+	color: var(--text);
+	text-decoration: none;
+	transition: background 0.15s ease;
+}
+
+.sn-button:hover {
+	background: rgba(77, 163, 255, 0.22);
+}
+
+@media (max-width: 520px) {
+	.sn-sectionHeader {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+}

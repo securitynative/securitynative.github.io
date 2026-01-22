@@ -1,0 +1,10 @@
+---
+import Badge from './Badge.astro';
+
+const { repo, label = 'GitHub' } = Astro.props as { repo: string; label?: string };
+const url = `https://github.com/${repo}`;
+---
+
+<a href={url} target="_blank" rel="noreferrer" style="text-decoration:none">
+	<Badge label={`${label}: ${repo}`} variant="blue" title={url} />
+</a>

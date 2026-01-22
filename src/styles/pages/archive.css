@@ -1,0 +1,53 @@
+.sn-archiveSplit {
+	display: grid;
+	grid-template-columns: 1.15fr 0.85fr;
+	gap: 18px;
+	align-items: start;
+	padding: 10px 0 0;
+}
+
+.sn-archivePanel {
+	padding: 16px;
+	border-radius: var(--radius-lg);
+	background: rgba(10, 18, 36, 0.50);
+	border: 1px solid rgba(120, 170, 255, 0.12);
+	backdrop-filter: blur(10px);
+}
+
+.sn-archivePanelTight .sn-grid {
+	gap: 12px;
+}
+
+.sn-archiveEventCard {
+	grid-column: span 12;
+}
+
+.sn-archiveTalkCard {
+	grid-column: span 6;
+}
+
+@media (max-width: 900px) {
+	.sn-archiveSplit {
+		grid-template-columns: 1fr;
+	}
+
+	.sn-archiveTalkCard {
+		grid-column: span 12;
+	}
+}
+
+@media (min-width: 901px) {
+	/* Avoid forcing extra vertical space; let the content define height */
+	.sn-archiveSplit {
+		min-height: unset;
+	}
+
+	.sn-archivePanel {
+		height: auto;
+	}
+
+	/* Make Explore cards less elongated by using a 2-column grid within the right panel */
+	.sn-archivePanel .sn-gridCards .sn-card {
+		grid-column: span 6;
+	}
+}

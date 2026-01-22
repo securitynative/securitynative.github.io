@@ -1,0 +1,39 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Badge from '../../components/Badge.astro';
+import { getCollection, getEntry } from 'astro:content';
+import { formatDate } from '../../lib/format';
+import '../../styles/pages/simple-page.css';
+
+export async function getStaticPaths() {
+	const entries = await getCollection<'news'>('news');
+	return entries.map((e) => ({ params: { slug: e.slug } }));
+}
+
+const { slug } = Astro.params;
+const entry = await getEntry('news', slug!);
+if (!entry) throw new Error(`News entry not found: ${slug}`);
+
+const { Content } = await entry.render();
+---
+
+<Layout title={`${entry.data.title} — securitynative`} description={entry.data.summary}>
+	<section class="sn-intro">
+		<h1>{entry.data.title}</h1>
+		<p>{formatDate(entry.data.date)}</p>
+		{entry.data.pinned ? (
+			<div style="margin-top: 10px; display:flex; gap:8px; flex-wrap:wrap;">
+				<Badge label="pinned" variant="info" />
+			</div>
+		) : null}
+	</section>
+
+	<section class="content">
+		<Content />
+		{entry.data.cta ? (
+			<p style="margin-top: 18px;">
+				<a class="sn-button" href={entry.data.cta.url}>{entry.data.cta.label}</a>
+			</p>
+		) : null}
+	</section>
+</Layout>

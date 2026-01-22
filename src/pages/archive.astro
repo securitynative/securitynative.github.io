@@ -1,0 +1,69 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Card from '../components/Card.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import { getCollection } from 'astro:content';
+import { formatDate } from '../lib/format';
+import '../styles/pages/simple-page.css';
+import '../styles/pages/archive.css';
+
+const events = (await getCollection('events')).sort((a, b) => +b.data.dateStart - +a.data.dateStart);
+const talks = (await getCollection('talks')).slice();
+
+const newestEvent = events.length ? events[0] : null;
+const newestEventTalks = newestEvent ? talks.filter((t) => t.data.event?.id === newestEvent.id) : [];
+
+const newestTalksSorted = newestEventTalks
+	.slice()
+	.sort((a, b) => (b.data.dateTime ? +b.data.dateTime : 0) - (a.data.dateTime ? +a.data.dateTime : 0));
+---
+
+<Layout title="Archive — securitynative" description="Past events and all talks.">
+	<section class="sn-intro">
+		<h1>Archive</h1>
+		<p class="sn-muted">The newest event first. Full lists are searchable on Events and Talks.</p>
+	</section>
+
+	<section class="sn-archiveSplit">
+		<div class={['sn-archivePanel', 'sn-archivePanelTight'].join(' ')}>
+			<SectionHeader title="Newest event" description="Latest edition and featured talks." actionHref="/events" actionLabel="All events" />
+			{newestEvent ? (
+				<div class="sn-grid">
+					<div class="sn-archiveEventCard">
+						<Card
+							href={`/events/${newestEvent.slug}`}
+							eyebrow={formatDate(newestEvent.data.dateStart)}
+							title={newestEvent.data.title}
+							description={newestEvent.data.subtitle ?? 'Open event details'}
+							meta="View →"
+						/>
+					</div>
+
+					{newestTalksSorted.slice(0, 4).map((t) => (
+						<div class="sn-archiveTalkCard">
+							<Card
+								href={`/talks/${t.slug}`}
+								eyebrow={t.data.format ?? 'talk'}
+								title={t.data.title}
+								description={t.data.summary ?? ''}
+								meta="Open →"
+							/>
+						</div>
+					))}
+				</div>
+			) : (
+				<p class="sn-muted">No events yet.</p>
+			)}
+		</div>
+
+		<div class="sn-archivePanel">
+			<SectionHeader title="Explore" description="Search and filter everything." />
+			<div class={['sn-grid', 'sn-gridCards'].join(' ')}>
+				<Card href="/events" eyebrow="Filter" title="All events" description="Search by title, date, and status." meta="Open →" />
+				<Card href="/talks" eyebrow="Filter" title="All talks" description="Search by title, format, and tags." meta="Open →" />
+				<Card href="/news" eyebrow="Updates" title="News" description="Announcements and calls to action." meta="Open →" />
+				<Card href="/about" eyebrow="People" title="About" description="Learn about the team and mission." meta="Open →" />
+			</div>
+		</div>
+	</section>
+</Layout>

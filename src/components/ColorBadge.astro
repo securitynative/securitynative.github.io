@@ -1,0 +1,13 @@
+---
+import '../styles/badge.css';
+
+const { label, color, title } = Astro.props as {
+	label: string;
+	color?: string;
+	title?: string;
+};
+
+const style = color ? `--sn-badge-color:${color};` : undefined;
+---
+
+<span class="sn-badge sn-badge--color" style={style} title={title}>{label}</span>

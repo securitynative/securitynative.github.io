@@ -1,0 +1,76 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import '../../styles/pages/simple-page.css';
+import '../../styles/pages/contact-entity.css';
+import '../../styles/pages/home.css';
+---
+
+<Layout title="Speakers — Contact — securitynative" description="Talk proposal form and speaker FAQ.">
+	<section class="sn-intro">
+		<h1>Speakers</h1>
+		<p class="sn-muted">Share practical security ideas. We welcome first-time speakers.</p>
+	</section>
+
+	<section class="sn-contactEntityPanel">
+		<h2>Propose a talk</h2>
+		<form method="post" enctype="multipart/form-data">
+			<div class="sn-formGrid">
+				<div class="sn-field">
+					<label for="name">Your name</label>
+					<input id="name" name="name" required />
+				</div>
+				<div class="sn-field">
+					<label for="email">Email</label>
+					<input id="email" name="email" type="email" required />
+				</div>
+				<div class="sn-field">
+					<label for="company">Company / affiliation (optional)</label>
+					<input id="company" name="company" />
+				</div>
+				<div class="sn-field">
+					<label for="country">Country (optional)</label>
+					<input id="country" name="country" />
+				</div>
+
+				<div class={['sn-field', 'sn-fieldFull'].join(' ')}>
+					<label for="talkTitle">Talk title</label>
+					<input id="talkTitle" name="talkTitle" required />
+				</div>
+				<div class={['sn-field', 'sn-fieldFull'].join(' ')}>
+					<label for="abstract">Abstract</label>
+					<textarea id="abstract" name="abstract" placeholder="What attendees will learn, why it matters, and what you’ll show." required></textarea>
+				</div>
+				<div class="sn-field">
+					<label for="format">Format</label>
+					<select id="format" name="format">
+						<option value="talk">Talk</option>
+						<option value="workshop">Workshop</option>
+						<option value="lightning">Lightning</option>
+						<option value="panel">Panel</option>
+					</select>
+				</div>
+				<div class="sn-field">
+					<label for="duration">Desired duration (minutes)</label>
+					<input id="duration" name="duration" type="number" min="5" step="5" placeholder="25" />
+				</div>
+				<div class={['sn-field', 'sn-fieldFull'].join(' ')}>
+					<label for="slides">Slides / deck (optional)</label>
+					<input id="slides" name="slides" type="file" accept="application/pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" />
+				</div>
+				<div class={['sn-field', 'sn-fieldFull'].join(' ')}>
+					<label for="links">Links (optional)</label>
+					<input id="links" name="links" placeholder="GitHub, blog post, references…" />
+				</div>
+			</div>
+
+			<div class="sn-formActions">
+				<button class="sn-ctaPrimary" type="submit">Submit proposal</button>
+				<a class="sn-ctaSecondary" href="/contact">Back to contact</a>
+			</div>
+		</form>
+
+		<div class="sn-formActions">
+			<a class="sn-ctaSecondary" href="/contact/faq#faq-speakers">Read the speaker FAQ →</a>
+		</div>
+	</section>
+</Layout>

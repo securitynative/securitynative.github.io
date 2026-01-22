@@ -1,0 +1,165 @@
+.sn-hero {
+	display: grid;
+	grid-template-columns: 1.15fr 0.85fr;
+	gap: 18px;
+	padding: 8px 0 12px;
+	align-items: start;
+}
+
+@media (max-width: 900px) {
+	.sn-hero {
+		grid-template-columns: 1fr;
+		padding: 6px 0 10px;
+	}
+}
+
+.sn-kicker {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 12px;
+	border-radius: 999px;
+	background: rgba(77, 163, 255, 0.12);
+	border: 1px solid rgba(77, 163, 255, 0.20);
+	color: rgba(200, 225, 255, 0.9);
+	font-size: 13px;
+	width: fit-content;
+}
+
+.sn-hero h1 {
+	margin: 12px 0 8px;
+	font-size: clamp(34px, 6vw, 54px);
+	letter-spacing: -0.04em;
+	line-height: 1.02;
+}
+
+.sn-hero p {
+	margin: 0;
+	color: var(--muted);
+	font-size: 16px;
+	line-height: 1.65;
+	max-width: 60ch;
+}
+
+.sn-ctaRow {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 14px;
+}
+
+.sn-ctaRowFine {
+	margin-top: 10px;
+	opacity: 0.9;
+}
+
+.sn-ctaPrimary,
+.sn-ctaSecondary {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 12px 14px;
+	border-radius: 14px;
+	text-decoration: none;
+	font-weight: 650;
+	letter-spacing: -0.01em;
+	min-height: 44px; /* better tap target */
+}
+
+.sn-ctaPrimary {
+	background: linear-gradient(135deg, rgba(77, 163, 255, 0.28) 0%, rgba(43, 108, 255, 0.20) 100%);
+	border: 1px solid rgba(77, 163, 255, 0.28);
+}
+
+.sn-ctaPrimary:hover {
+	background: linear-gradient(135deg, rgba(77, 163, 255, 0.36) 0%, rgba(43, 108, 255, 0.26) 100%);
+}
+
+/* Extra CTA colour variants (home only) */
+.sn-ctaPrimary--purple {
+	background: linear-gradient(135deg, rgba(165, 110, 255, 0.26) 0%, rgba(95, 75, 255, 0.20) 100%);
+	border: 1px solid rgba(165, 110, 255, 0.28);
+}
+
+.sn-ctaPrimary--purple:hover {
+	background: linear-gradient(135deg, rgba(165, 110, 255, 0.34) 0%, rgba(95, 75, 255, 0.26) 100%);
+}
+
+.sn-ctaSecondary {
+	background: rgba(255, 255, 255, 0.04);
+	border: 1px solid rgba(120, 170, 255, 0.14);
+	color: var(--text);
+}
+
+.sn-ctaSecondary:hover {
+	background: rgba(255, 255, 255, 0.06);
+}
+
+.sn-ctaSecondary--teal {
+	background: rgba(116, 245, 255, 0.06);
+	border-color: rgba(116, 245, 255, 0.18);
+}
+
+.sn-ctaSecondary--teal:hover {
+	background: rgba(116, 245, 255, 0.09);
+	border-color: rgba(116, 245, 255, 0.26);
+}
+
+/* Make the above-the-fold feel less busy on desktop */
+@media (min-width: 901px) {
+	.sn-hero {
+		min-height: unset;
+	}
+
+	.sn-homeUpdates,
+	.sn-homeLinks,
+	.sn-homePastEvent {
+		margin-top: 18px;
+	}
+}
+
+.sn-panel {
+	padding: 16px;
+	border-radius: var(--radius-lg);
+	background: rgba(10, 18, 36, 0.50);
+	border: 1px solid rgba(120, 170, 255, 0.12);
+	backdrop-filter: blur(10px);
+}
+
+.sn-metaRow {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+	margin: 0 0 10px;
+}
+
+.sn-metaText {
+	color: var(--muted);
+	font-size: 13px;
+	line-height: 1.4;
+}
+
+.sn-homeUpdates {
+	margin-top: 16px;
+}
+
+.sn-homeQuickLinks {
+	margin-top: 12px;
+}
+
+.sn-homePastEvent {
+	margin-top: 16px;
+}
+
+/* Home link card grid removed in favor of quick link buttons */
+
+.sn-homeUpdatesGrid .sn-card {
+	grid-column: span 6;
+}
+
+@media (max-width: 520px) {
+	.sn-homeUpdatesGrid .sn-card {
+		grid-column: span 12;
+	}
+}

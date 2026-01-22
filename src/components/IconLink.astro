@@ -1,0 +1,26 @@
+---
+import '../styles/components/icon-link.css';
+
+const {
+	href,
+	label,
+	newTab = true,
+} = Astro.props as {
+	href: string;
+	label: string;
+	newTab?: boolean;
+};
+
+const rel = newTab ? 'noreferrer' : undefined;
+const target = newTab ? '_blank' : undefined;
+---
+
+<a class="sn-iconLink" href={href} rel={rel} target={target}>
+	<span class="sn-iconLinkIcon" aria-hidden="true">
+		<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+			<path d="M10 13a5 5 0 0 1 0-7l1-1a5 5 0 0 1 7 7l-1 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+			<path d="M14 11a5 5 0 0 1 0 7l-1 1a5 5 0 0 1-7-7l1-1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+		</svg>
+	</span>
+	<span class="sn-iconLinkLabel">{label}</span>
+</a>

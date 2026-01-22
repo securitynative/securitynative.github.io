@@ -1,0 +1,21 @@
+.sn-footer {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+	padding-top: 18px;
+	border-top: 1px solid rgba(120, 170, 255, 0.12);
+	color: var(--muted);
+	font-size: 13px;
+}
+
+.sn-footerFine {
+	opacity: 0.9;
+}
+
+@media (max-width: 520px) {
+	.sn-footer {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+}

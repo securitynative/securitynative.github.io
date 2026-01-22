@@ -1,0 +1,120 @@
+.sn-nav {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 16px 0;
+	flex-wrap: wrap;
+}
+
+.sn-brand {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	text-decoration: none;
+	color: var(--text);
+	font-weight: 650;
+	letter-spacing: -0.02em;
+	min-width: 160px;
+}
+
+.sn-brandMark {
+	width: 12px;
+	height: 12px;
+	border-radius: 999px;
+	background: radial-gradient(circle at 30% 30%, #74c0ff 0%, var(--accent) 55%, #0b1730 100%);
+	box-shadow: 0 0 0 3px rgba(77, 163, 255, 0.15);
+}
+
+.sn-navLinks {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+}
+
+.sn-navLink {
+	text-decoration: none;
+	color: var(--muted);
+	padding: 10px 12px;
+	border-radius: 10px;
+	transition: background 0.15s ease, color 0.15s ease;
+	min-height: 40px;
+	display: inline-flex;
+	align-items: center;
+}
+
+.sn-navLink:hover {
+	background: rgba(77, 163, 255, 0.12);
+	color: var(--text);
+}
+
+.sn-navLinkActive {
+	background: rgba(77, 163, 255, 0.18);
+	color: var(--text);
+}
+
+.sn-navToggle {
+	display: none;
+	appearance: none;
+	background: rgba(255, 255, 255, 0.04);
+	border: 1px solid rgba(120, 170, 255, 0.14);
+	color: var(--text);
+	border-radius: 12px;
+	padding: 10px 12px;
+	min-height: 40px;
+	line-height: 1;
+}
+
+.sn-navToggle:focus {
+	outline: none;
+	border-color: rgba(77, 163, 255, 0.28);
+	box-shadow: 0 0 0 3px rgba(77, 163, 255, 0.12);
+}
+
+.sn-navMenuIcon {
+	width: 18px;
+	height: 18px;
+	display: block;
+}
+
+@media (max-width: 520px) {
+	.sn-brand {
+		min-width: unset;
+	}
+
+	.sn-nav {
+		padding: 14px 0;
+	}
+
+	.sn-navLinks {
+		justify-content: flex-start;
+	}
+}
+
+@media (max-width: 720px) {
+	.sn-navToggle {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.sn-navLinks {
+		display: none;
+		width: 100%;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 6px;
+		padding-top: 6px;
+	}
+
+	.sn-navLink {
+		width: 100%;
+		justify-content: flex-start;
+	}
+
+	.sn-nav[data-open='true'] .sn-navLinks {
+		display: flex;
+	}
+}

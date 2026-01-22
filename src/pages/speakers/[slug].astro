@@ -1,0 +1,68 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Card from '../../components/Card.astro';
+import ColorBadge from '../../components/ColorBadge.astro';
+import ResourceLinks from '../../components/ResourceLinks.astro';
+import { getCollection, getEntry } from 'astro:content';
+import '../../styles/pages/simple-page.css';
+
+export async function getStaticPaths() {
+	const speakers = await getCollection('speakers');
+	return speakers.map((s) => ({ params: { slug: s.slug } }));
+}
+
+const { slug } = Astro.params;
+const speaker = await getEntry('speakers', slug!);
+if (!speaker) throw new Error(`Speaker not found: ${slug}`);
+
+const allTalks = await getCollection('talks');
+const speakerRefId = `speakers/${speaker.slug}`;
+
+const talksByThisSpeaker = allTalks
+	.filter((t) => (t.data.speakers ?? []).some((r) => r.id === speakerRefId))
+	.sort((a, b) => (b.data.dateTime ? +b.data.dateTime : 0) - (a.data.dateTime ? +a.data.dateTime : 0));
+
+const { Content } = await speaker.render();
+---
+
+<Layout title={`${speaker.data.name} — securitynative`} description={speaker.data.title ?? undefined}>
+	<link rel="canonical" href={`/speakers/${speaker.slug}`} />
+	<section class="sn-intro">
+		<h1>{speaker.data.name}</h1>
+		{speaker.data.title || speaker.data.company ? (
+			<p>{[speaker.data.title, speaker.data.company].filter(Boolean).join(' · ')}</p>
+		) : null}
+		{speaker.data.avatarPath ? (
+			<img
+				src={speaker.data.avatarPath}
+				alt=""
+				loading="lazy"
+				style="width:96px;height:96px;border-radius:22px;object-fit:cover;border:1px solid rgba(120,170,255,0.14);margin-top: 14px;"
+			/>
+		) : null}
+		{speaker.data.badges?.length ? (
+			<div style="margin-top: 12px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+				{speaker.data.badges.map((b) => <ColorBadge label={b.label} color={b.color} />)}
+			</div>
+		) : null}
+	</section>
+
+	<ResourceLinks social={speaker.data.social} email={speaker.data.email} resourceTitle="Resources" resources={[]} />
+
+	<section class="content">
+		<Content />
+	</section>
+
+	<section class="block">
+		<h2>Talks</h2>
+		<p class="sn-muted">All known talks for this speaker (automatically linked).</p>
+		<div class={["sn-grid", "sn-gridCards"].join(' ')}>
+			{talksByThisSpeaker.map((t) => (
+				<Card href={`/talks/${t.slug}`} eyebrow={t.data.format ?? 'talk'} title={t.data.title} description={t.data.summary ?? ''} meta="Open →" />
+			))}
+			{talksByThisSpeaker.length === 0 ? (
+				<Card eyebrow="No talks yet" title="Add a talk markdown entry" description="Create a file in src/content/talks and reference this speaker in frontmatter." />
+			) : null}
+		</div>
+	</section>
+</Layout>

@@ -1,0 +1,130 @@
+---
+// Client-side enhanced filtering for a list of cards.
+// Contract:
+// - items: [{ title, href, eyebrow?, description?, tags?: string[] }]
+// - placeholder: input placeholder
+// - emptyLabel: message when no matches
+//
+import Card from './Card.astro';
+
+export type FilterListItem = {
+	title: string;
+	href: string;
+	eyebrow?: string;
+	description?: string;
+	tags?: string[];
+};
+
+const {
+	items,
+	placeholder = 'Search…',
+	emptyLabel = 'No matches.',
+} = Astro.props as {
+	items: FilterListItem[];
+	placeholder?: string;
+	emptyLabel?: string;
+};
+---
+
+<div class="sn-filter" data-items={JSON.stringify(items)}>
+	<label class="sn-filterLabel">
+		<span class="sn-filterLabelText">Search</span>
+		<input class="sn-filterInput" type="search" placeholder={placeholder} autocomplete="off" />
+	</label>
+
+	<div class={['sn-grid', 'sn-gridCards', 'sn-filterGrid'].join(' ')}>
+		{items.map((i) => (
+			<Card href={i.href} eyebrow={i.eyebrow} title={i.title} description={i.description ?? ''} meta="Open →" />
+		))}
+	</div>
+
+	<div class="sn-filterEmpty" hidden>
+		{emptyLabel}
+	</div>
+</div>
+
+<script>
+	// Tiny progressive enhancement: filter cards by search query.
+	const root = document.currentScript?.previousElementSibling;
+	if (!(root instanceof HTMLElement)) return;
+
+	const input = root.querySelector<HTMLInputElement>('input.sn-filterInput');
+	const gridEl = root.querySelector<HTMLElement>('.sn-filterGrid');
+	const emptyEl = root.querySelector<HTMLElement>('.sn-filterEmpty');
+	const raw = root.getAttribute('data-items');
+
+	if (!input || !gridEl || !emptyEl || !raw) return;
+
+	// Capture narrowed refs for TypeScript.
+	const inputEl = input;
+	const grid = gridEl;
+	const empty = emptyEl;
+
+	let dataItems: Array<{ title?: string; eyebrow?: string; description?: string; tags?: string[] }> = [];
+	try {
+		dataItems = JSON.parse(raw);
+	} catch {
+		dataItems = [];
+	}
+
+	const cards = Array.from(grid.querySelectorAll<HTMLElement>('.sn-card'));
+
+	function normalize(s: unknown) {
+		return String(s ?? '').toLowerCase();
+	}
+
+	function apply() {
+		// Help `astro check`'s script analyzer with explicit non-null locals.
+		const el = inputEl as HTMLInputElement;
+		const emptyNode = empty as HTMLElement;
+
+		const q = normalize(el.value).trim();
+		let visible = 0;
+		cards.forEach((card, idx) => {
+			const item = dataItems[idx];
+			const haystack = [item?.title, item?.eyebrow, item?.description, ...(item?.tags ?? [])].map(normalize).join(' ');
+			const ok = q.length === 0 || haystack.includes(q);
+			card.style.display = ok ? '' : 'none';
+			if (ok) visible++;
+		});
+		emptyNode.hidden = visible !== 0;
+	}
+
+	inputEl.addEventListener('input', apply);
+	apply();
+</script>
+
+<style>
+	.sn-filterLabel {
+		display: block;
+		margin: 0 0 12px;
+	}
+
+	.sn-filterLabelText {
+		display: block;
+		font-size: 13px;
+		color: var(--muted);
+		margin: 0 0 6px;
+	}
+
+	.sn-filterInput {
+		width: 100%;
+		padding: 12px 14px;
+		border-radius: 14px;
+		background: rgba(255, 255, 255, 0.04);
+		border: 1px solid rgba(120, 170, 255, 0.14);
+		color: var(--text);
+		outline: none;
+	}
+
+	.sn-filterInput:focus {
+		border-color: rgba(77, 163, 255, 0.28);
+		box-shadow: 0 0 0 3px rgba(77, 163, 255, 0.12);
+	}
+
+	.sn-filterEmpty {
+		margin-top: 12px;
+		color: var(--muted);
+		font-size: 14px;
+	}
+</style>

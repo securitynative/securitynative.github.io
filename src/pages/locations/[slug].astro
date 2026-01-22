@@ -1,0 +1,130 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Card from '../../components/Card.astro';
+import MapEmbed from '../../components/MapEmbed.astro';
+import Badge from '../../components/Badge.astro';
+import IconLink from '../../components/IconLink.astro';
+import { getCollection, getEntry } from 'astro:content';
+import { formatDate } from '../../lib/format';
+import '../../styles/pages/simple-page.css';
+
+export async function getStaticPaths() {
+	const locations = await getCollection('locations');
+	return locations.map((l: (typeof locations)[number]) => ({ params: { slug: l.slug } }));
+}
+
+const { slug } = Astro.params;
+const location = await getEntry('locations', slug!);
+if (!location) throw new Error(`Location not found: ${slug}`);
+
+const locationRefId = `locations/${location.slug}`;
+
+function getEventStatusLocal(params: { dateStart: Date; dateEnd?: Date }) {
+	const now = new Date();
+	const start = params.dateStart;
+	const end = params.dateEnd ?? params.dateStart;
+	if (now < start) return 'upcoming' as const;
+	if (now > end) return 'past' as const;
+	return 'ongoing' as const;
+}
+
+function statusVariantLocal(status: 'upcoming' | 'past' | 'ongoing') {
+	switch (status) {
+		case 'upcoming':
+			return 'info' as const;
+		case 'ongoing':
+			return 'success' as const;
+		default:
+			return 'neutral' as const;
+	}
+}
+
+const events = await getCollection('events');
+type EventEntry = (typeof events)[number];
+const eventsHere = events
+	.filter((e: EventEntry) => e.data.location?.id === locationRefId)
+	.sort((a, b) => +b.data.dateStart - +a.data.dateStart);
+
+const { Content } = await location.render();
+
+function accessIcon(label: string) {
+	const v = label.toLowerCase();
+	if (v.includes('wheel')) return '♿';
+	if (v.includes('quiet')) return '🤫';
+	if (v.includes('hearing') || v.includes('caption')) return '🦻';
+	if (v.includes('step') || v.includes('stairs')) return '🪜';
+	return '•';
+}
+---
+
+<Layout title={`${location.data.name} — securitynative`} description={location.data.address ?? undefined}>
+	<section class="sn-intro">
+		<h1>{location.data.name}</h1>
+		<p>
+			{[
+				location.data.address,
+				[location.data.postalCode, location.data.city].filter(Boolean).join(' '),
+				location.data.region,
+				location.data.country,
+			]
+				.filter(Boolean)
+				.join(', ')}
+		</p>
+	</section>
+
+	{location.data.coordinates ? (
+		<section class="block">
+			<MapEmbed lat={location.data.coordinates.lat} lng={location.data.coordinates.lng} title={location.data.name} />
+		</section>
+	) : null}
+
+	{location.data.mapsUrl || location.data.websiteUrl ? (
+		<section class="block">
+			<div style="display:flex; gap:10px; flex-wrap:wrap;">
+				{location.data.mapsUrl ? <IconLink href={location.data.mapsUrl} label="Open map" /> : null}
+				{location.data.websiteUrl ? <IconLink href={location.data.websiteUrl} label="Venue website" /> : null}
+			</div>
+		</section>
+	) : null}
+
+	{location.data.accessibility?.length ? (
+		<section class="block">
+			<h2>Accessibility</h2>
+			<div style="display:flex; flex-wrap:wrap; gap:10px; margin-top: 10px;">
+				{location.data.accessibility.map((a) => (
+					<div style="display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:14px; border:1px solid rgba(120,170,255,0.14); background: rgba(10,18,36,0.45);">
+						<span aria-hidden="true" style="width: 20px; text-align:center;">{accessIcon(a)}</span>
+						<span>{a}</span>
+					</div>
+				))}
+			</div>
+		</section>
+	) : null}
+
+	<section class="content">
+		<Content />
+	</section>
+
+	<section class="block">
+		<h2>Events here</h2>
+		<div class={["sn-grid", "sn-gridCards"].join(' ')}>
+			{eventsHere.map((e: EventEntry) => {
+				const status = getEventStatusLocal({ dateStart: e.data.dateStart, dateEnd: e.data.dateEnd });
+				return (
+					<Card
+						href={`/events/${e.slug}`}
+						eyebrow={`${formatDate(e.data.dateStart)} · ${status}`}
+						title={e.data.title}
+						description={e.data.subtitle ?? 'Open event'}
+						meta=""
+					>
+						<Badge label={status} variant={statusVariantLocal(status)} />
+					</Card>
+				);
+			})}
+			{eventsHere.length === 0 ? (
+				<Card eyebrow="No events yet" title="Add an event" description="Create an event entry referencing this location." />
+			) : null}
+		</div>
+	</section>
+</Layout>

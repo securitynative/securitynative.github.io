@@ -1,0 +1,25 @@
+---
+import '../styles/card.css';
+
+const { href, title, eyebrow, description, meta } = Astro.props;
+---
+
+<article class="sn-card">
+	{href ? (
+		<a class="sn-cardLink" href={href}>
+			<div class="sn-cardEyebrow">{eyebrow}</div>
+			<h3 class="sn-cardTitle">{title}</h3>
+			{description ? <p class="sn-cardDesc">{description}</p> : null}
+			{meta ? <div class="sn-cardMeta">{meta}</div> : null}
+			<slot />
+		</a>
+	) : (
+		<div class="sn-cardBody">
+			<div class="sn-cardEyebrow">{eyebrow}</div>
+			<h3 class="sn-cardTitle">{title}</h3>
+			{description ? <p class="sn-cardDesc">{description}</p> : null}
+			{meta ? <div class="sn-cardMeta">{meta}</div> : null}
+			<slot />
+		</div>
+	)}
+</article>

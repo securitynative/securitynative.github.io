@@ -1,0 +1,61 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Card from '../components/Card.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import RoleBadges from '../components/RoleBadges.astro';
+import ColorBadge from '../components/ColorBadge.astro';
+import { getCollection } from 'astro:content';
+import '../styles/pages/simple-page.css';
+
+type OrganizerExtraFields = {
+	country?: string;
+};
+
+const organizers = (await getCollection('organizers')).sort((a, b) => a.data.name.localeCompare(b.data.name));
+---
+
+<Layout title="About — securitynative" description="Meet the organizers behind securitynative.">
+	<section class="sn-intro">
+		<h1>About securitynative</h1>
+		<p>
+			securitynative is a volunteer-run community event about practical security. We care about
+			clear trade-offs, safe defaults, and reducing real-world risk — without the hype.
+		</p>
+	</section>
+
+	<section>
+		<SectionHeader
+			title="Organizers"
+			description="The team keeping the event welcoming, high-quality, and useful."
+		/>
+		<div class={['sn-grid', 'sn-gridCards'].join(' ')}>
+			{organizers.map((o) => {
+				const extra = o.data as unknown as OrganizerExtraFields;
+				return (
+					<Card
+						href={`/organizers/${o.slug}`}
+						eyebrow={o.data.role ?? 'Organizer'}
+						title={o.data.name}
+						description={o.data.bio ?? ''}
+						meta="Open →"
+					>
+						{o.data.avatarPath ? (
+							<img
+								src={o.data.avatarPath}
+								alt=""
+								loading="lazy"
+								style="width:64px;height:64px;aspect-ratio:1 / 1;border-radius:16px;object-fit:cover;border:1px solid rgba(120,170,255,0.14);margin-top:12px;"
+							/>
+						) : null}
+						{extra.country ? <div class="sn-muted" style="margin:10px 0 0;font-size:13px;">{extra.country}</div> : null}
+						<div style="margin-top: 10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+							{o.data.roleBadges?.length
+								? o.data.roleBadges.map((b) => <ColorBadge label={b.label} color={b.color} />)
+								: <RoleBadges roles={o.data.roles?.length ? o.data.roles : o.data.role ? [o.data.role] : []} />}
+						</div>
+					</Card>
+				);
+			})}
+		</div>
+	</section>
+</Layout>

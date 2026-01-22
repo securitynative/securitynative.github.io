@@ -1,0 +1,59 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Card from '../../components/Card.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import RoleBadges from '../../components/RoleBadges.astro';
+import ColorBadge from '../../components/ColorBadge.astro';
+import { getCollection } from 'astro:content';
+import '../../styles/pages/simple-page.css';
+
+type ColoredBadge = { label: string; color?: string };
+
+type OrganizerExtras = {
+	roleBadges?: ColoredBadge[];
+	badges?: ColoredBadge[];
+	country?: string;
+};
+
+const organizers = (await getCollection('organizers')).sort((a, b) => a.data.name.localeCompare(b.data.name));
+---
+
+<Layout title="Organizers — securitynative" description="Volunteer organizers behind securitynative.">
+	<section class="sn-intro">
+		<h1>Organizers</h1>
+		<p class="sn-muted">Volunteer profiles. Add more in <code>src/content/organizers</code>.</p>
+	</section>
+
+	<section>
+		<SectionHeader title="Team" description="The people keeping the event welcoming and useful." />
+		<div class={["sn-grid", "sn-gridCards"].join(' ')}>
+			{organizers.map((o) => {
+				const extras = o.data as unknown as OrganizerExtras;
+				return (
+					<Card
+						href={`/organizers/${o.slug}`}
+						eyebrow={o.data.role ?? 'Organizer'}
+						title={o.data.name}
+						description={o.data.bio ?? ''}
+						meta="Open →"
+					>
+						{o.data.avatarPath ? (
+							<img
+								src={o.data.avatarPath}
+								alt=""
+								loading="lazy"
+								style="width:64px;height:64px;border-radius:16px;object-fit:cover;border:1px solid rgba(120,170,255,0.14);margin-top:12px;"
+							/>
+						) : null}
+						{extras.country ? <div class="sn-muted" style="margin:10px 0 0;font-size:13px;">{extras.country}</div> : null}
+						<div style="margin-top: 10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+							{extras.roleBadges?.length
+								? extras.roleBadges.map((b) => <ColorBadge label={b.label} color={b.color} />)
+								: <RoleBadges roles={o.data.roles?.length ? o.data.roles : o.data.role ? [o.data.role] : []} />}
+						</div>
+					</Card>
+				);
+			})}
+		</div>
+	</section>
+</Layout>

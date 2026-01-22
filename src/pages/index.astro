@@ -1,0 +1,132 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Card from '../components/Card.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import Badge from '../components/Badge.astro';
+import GitHubBadge from '../components/GitHubBadge.astro';
+import { getCollection, getEntry } from 'astro:content';
+import { formatDate } from '../lib/format';
+import '../styles/pages/home.css';
+
+function getEventStatusLocal(params: { dateStart: Date; dateEnd?: Date }) {
+	const now = new Date();
+	const start = params.dateStart;
+	const end = params.dateEnd ?? params.dateStart;
+	if (now < start) return 'upcoming' as const;
+	if (now > end) return 'past' as const;
+	return 'ongoing' as const;
+}
+
+function statusVariantLocal(status: 'upcoming' | 'past' | 'ongoing') {
+	switch (status) {
+		case 'upcoming':
+			return 'info' as const;
+		case 'ongoing':
+			return 'success' as const;
+		default:
+			return 'neutral' as const;
+	}
+}
+
+const events = await getCollection('events');
+const news = await getCollection<'news'>('news');
+
+type EventEntry = (typeof events)[number];
+
+const sortedAsc = events.slice().sort((a: EventEntry, b: EventEntry) => +a.data.dateStart - +b.data.dateStart);
+const now = new Date();
+
+const next = sortedAsc.find((e) => getEventStatusLocal({ dateStart: e.data.dateStart, dateEnd: e.data.dateEnd }) !== 'past') ?? null;
+const pastEvents = sortedAsc.filter((e) => getEventStatusLocal({ dateStart: e.data.dateStart, dateEnd: e.data.dateEnd }) === 'past');
+const last = pastEvents.length ? pastEvents[pastEvents.length - 1] : null;
+
+const nowIso = +now;
+const activeNews = news
+	.filter((n) => {
+		const startOk = n.data.startAt ? +n.data.startAt <= nowIso : true;
+		const endOk = n.data.endAt ? +n.data.endAt >= nowIso : true;
+		return startOk && endOk;
+	})
+	.sort((a, b) => {
+		if (a.data.pinned !== b.data.pinned) return a.data.pinned ? -1 : 1;
+		return (+b.data.date - +a.data.date) || (b.data.priority ?? 0) - (a.data.priority ?? 0);
+	})
+	.slice(0, 2);
+
+const nextLocation = next?.data.location ? await getEntry('locations', next.data.location.id.split('/')[1] ?? next.data.location.id) : null;
+---
+
+<Layout
+	title="securitynative | volunteer-run security events"
+	description="securitynative is a volunteer-run event series about practical cyber security."
+>
+	<section class="sn-hero">
+		<div>
+			<div class="sn-kicker">Volunteer-run · Every ~3 months</div>
+			<h1>securitynative</h1>
+			<p>
+				securitynative is a volunteer-run event series about practical cyber security. We host
+				free-to-attend events with expert speakers, networking opportunities, and a welcoming community.
+			</p>
+			<div class="sn-ctaRow">
+				<a class="sn-ctaPrimary" href="/events">See events</a>
+				<a class={["sn-ctaPrimary", "sn-ctaPrimary--purple"].join(' ')} href="/contact/sponsors">Sponsor</a>
+				<a class={["sn-ctaSecondary", "sn-ctaSecondary--teal"].join(' ')} href="/contact/speakers">Propose a talk</a>
+			</div>
+		</div>
+
+		<div class="sn-panel">
+			<SectionHeader title="Next event" description="What’s coming up." actionHref="/events" actionLabel="All events" />
+			{next ? (
+				<>
+					<div class="sn-metaRow">
+						<Badge
+							label={getEventStatusLocal({ dateStart: next.data.dateStart, dateEnd: next.data.dateEnd })}
+							variant={statusVariantLocal(getEventStatusLocal({ dateStart: next.data.dateStart, dateEnd: next.data.dateEnd }))}
+						/>
+						<span class="sn-metaText">
+							{formatDate(next.data.dateStart)}
+							{nextLocation ? ` · ${nextLocation.data.shortName ?? nextLocation.data.name}` : ''}
+						</span>
+					</div>
+					<Card
+						href={`/events/${next.slug}`}
+						eyebrow={next.data.edition ?? 'Event'}
+						title={next.data.title}
+						description={next.data.subtitle ?? (next.data.location ? 'See venue and details' : 'Venue TBA')}
+						meta="Open →"
+					/>
+				</>
+			) : (
+				<Card eyebrow="No upcoming event" title="Stay tuned" description="The next date will appear here." />
+			)}
+		</div>
+	</section>
+
+	{activeNews.length ? (
+		<section class="sn-homeUpdates">
+			<SectionHeader title="Latest updates" description="Announcements and calls to action." actionHref="/news" actionLabel="All news" />
+			<div class={["sn-grid", "sn-homeUpdatesGrid"].join(' ')}>
+				{activeNews.slice(0, 2).map((n) => (
+					<Card
+						href={n.data.cta?.url ? n.data.cta.url : `/news/${n.slug}`}
+						eyebrow={formatDate(n.data.date)}
+						title={n.data.title}
+						description={n.data.summary ?? ''}
+						meta={n.data.cta?.label ? `${n.data.cta.label} →` : 'Read →'}
+					/>
+				))}
+			</div>
+		</section>
+	) : null}
+
+	<section class="sn-homeQuickLinks" aria-label="Quick links">
+		<div class="sn-ctaRow">
+			<a class="sn-ctaSecondary" href="/about">About</a>
+			<a class="sn-ctaSecondary" href="/talks">Talks</a>
+			<a class="sn-ctaSecondary" href="/speakers">Speakers</a>
+			<a class="sn-ctaSecondary" href="/contact">Contact</a>
+		</div>
+	</section>
+</Layout>
+

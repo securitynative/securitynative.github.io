@@ -1,0 +1,15 @@
+---
+import '../styles/section-header.css';
+
+const { title, description, actionHref, actionLabel } = Astro.props;
+---
+
+<header class="sn-sectionHeader">
+	<div>
+		<h2>{title}</h2>
+		{description ? <p>{description}</p> : null}
+	</div>
+	{actionHref && actionLabel ? (
+		<a class="sn-button" href={actionHref}>{actionLabel}</a>
+	) : null}
+</header>
