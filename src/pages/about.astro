@@ -4,7 +4,7 @@ import Card from '../components/Card.astro';
 import SectionHeader from '../components/SectionHeader.astro';
 import RoleBadges from '../components/RoleBadges.astro';
 import ColorBadge from '../components/ColorBadge.astro';
-import { getCollection } from 'astro:content';
+import { getOrganizers } from '../lib/organizers';
 import { avatarSrc } from '../lib/avatar.ts';
 import '../styles/pages/simple-page.css';
 
@@ -12,7 +12,7 @@ type OrganizerExtraFields = {
 	country?: string;
 };
 
-const organizers = (await getCollection('organizers')).sort((a, b) => a.data.name.localeCompare(b.data.name));
+const organizers = await getOrganizers();
 ---
 
 <Layout title="About — securitynative" description="Meet the organizers behind securitynative.">
@@ -31,17 +31,19 @@ const organizers = (await getCollection('organizers')).sort((a, b) => a.data.nam
 		/>
 		<div class={['sn-grid', 'sn-gridCards'].join(' ')}>
 			{organizers.map((o) => {
-				const extra = o.data as unknown as OrganizerExtraFields;
+				const extra = o as unknown as OrganizerExtraFields;
+				const href = o.sessionizeProfileUrl ?? `/organizers/${o.slug}`;
+				const meta = o.sessionizeProfileUrl ? 'Sessionize →' : 'Open →';
 				return (
 					<Card
-						href={`/organizers/${o.slug}`}
-						eyebrow={o.data.role ?? 'Organizer'}
-						title={o.data.name}
-						description={o.data.bio ?? ''}
-						meta="Open →"
+						href={href}
+						eyebrow={o.role ?? 'Organizer'}
+						title={o.name}
+						description={o.bio ?? ''}
+						meta={meta}
 					>
 						<img
-							src={avatarSrc(o.data.avatarPath, 'organizer')}
+							src={avatarSrc(o.avatarPath, 'organizer')}
 							alt=""
 							loading="lazy"
 							class="sn-cardAvatar"
@@ -49,9 +51,9 @@ const organizers = (await getCollection('organizers')).sort((a, b) => a.data.nam
 						/>
 						{extra.country ? <div class="sn-muted" style="margin:10px 0 0;font-size:13px;">{extra.country}</div> : null}
 						<div style="margin-top: 10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-							{o.data.roleBadges?.length
-								? o.data.roleBadges.map((b) => <ColorBadge label={b.label} color={b.color} />)
-								: <RoleBadges roles={o.data.roles?.length ? o.data.roles : o.data.role ? [o.data.role] : []} />}
+							{o.roleBadges?.length
+								? o.roleBadges.map((b) => <ColorBadge label={b.label} color={b.color} />)
+								: <RoleBadges roles={o.roles?.length ? o.roles : o.role ? [o.role] : []} />}
 						</div>
 					</Card>
 				);

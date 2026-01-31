@@ -4,7 +4,7 @@ import Card from '../../components/Card.astro';
 import RoleBadges from '../../components/RoleBadges.astro';
 import ColorBadge from '../../components/ColorBadge.astro';
 import ResourceLinks from '../../components/ResourceLinks.astro';
-import { getCollection, getEntry } from 'astro:content';
+import { getOrganizers, getOrganizerBySlug } from '../../lib/organizers';
 import { avatarSrc } from '../../lib/avatar.ts';
 import '../../styles/pages/simple-page.css';
 
@@ -16,36 +16,39 @@ type OrganizerExtras = {
 };
 
 export async function getStaticPaths() {
-	const organizers = await getCollection('organizers');
+	const organizers = await getOrganizers();
 	return organizers.map((o) => ({ params: { slug: o.slug } }));
 }
 
 const { slug } = Astro.params;
-const organizer = await getEntry('organizers', slug!);
+const organizer = await getOrganizerBySlug(slug!);
 if (!organizer) throw new Error(`Organizer not found: ${slug}`);
 
-const extras = organizer.data as unknown as OrganizerExtras;
-
-const { Content } = await organizer.render();
+const extras = organizer as unknown as OrganizerExtras;
 ---
 
-<Layout title={`${organizer.data.name} — securitynative`} description={organizer.data.role ?? 'Organizer'}>
+<Layout title={`${organizer.name} — securitynative`} description={organizer.role ?? 'Organizer'}>
 	<section class="sn-intro">
 		<div style="display:flex; align-items:flex-start; justify-content:space-between; gap:16px;">
 			<div style="min-width:0;">
-				<h1>{organizer.data.name}</h1>
-				{organizer.data.role ? <p>{organizer.data.role}</p> : null}
-				{organizer.data.country ? <p class="sn-muted" style="margin-top: 6px;">{organizer.data.country}</p> : null}
+				<h1>{organizer.name}</h1>
+				{organizer.role ? <p>{organizer.role}</p> : null}
+				{organizer.country ? <p class="sn-muted" style="margin-top: 6px;">{organizer.country}</p> : null}
+				{organizer.sessionizeProfileUrl ? (
+					<p style="margin-top: 10px;">
+						<a class="sn-link" href={organizer.sessionizeProfileUrl} rel="noopener noreferrer">Sessionize profile →</a>
+					</p>
+				) : null}
 				<div style="margin-top: 12px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
 					{extras.roleBadges?.length
 						? extras.roleBadges.map((b) => <ColorBadge label={b.label} color={b.color} />)
-						: <RoleBadges roles={organizer.data.roles?.length ? organizer.data.roles : organizer.data.role ? [organizer.data.role] : []} />}
+						: <RoleBadges roles={organizer.roles?.length ? organizer.roles : organizer.role ? [organizer.role] : []} />}
 					{extras.badges?.length ? extras.badges.map((b) => <ColorBadge label={b.label} color={b.color} />) : null}
 				</div>
 			</div>
 
 			<img
-				src={avatarSrc(organizer.data.avatarPath, 'organizer')}
+				src={avatarSrc(organizer.avatarPath, 'organizer')}
 				alt=""
 				loading="lazy"
 				style="width:112px;height:112px;aspect-ratio:1 / 1;border-radius:22px;object-fit:cover;border:1px solid rgba(120,170,255,0.14);flex:0 0 auto;"
@@ -54,11 +57,13 @@ const { Content } = await organizer.render();
 		</div>
 	</section>
 
-	<ResourceLinks social={organizer.data.social} email={organizer.data.email} resourceTitle="Resources" resources={[]} />
+	<ResourceLinks social={organizer.social} email={organizer.email} resourceTitle="Resources" resources={[]} />
 
-	<section class="content">
-		<Content />
-	</section>
+	{organizer.bio ? (
+		<section class="content">
+			<p>{organizer.bio}</p>
+		</section>
+	) : null}
 
 	<section class="block">
 		<h2>Contact</h2>
