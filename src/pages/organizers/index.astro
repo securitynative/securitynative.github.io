@@ -4,7 +4,7 @@ import Card from '../../components/Card.astro';
 import SectionHeader from '../../components/SectionHeader.astro';
 import RoleBadges from '../../components/RoleBadges.astro';
 import ColorBadge from '../../components/ColorBadge.astro';
-import { getCollection } from 'astro:content';
+import { getOrganizers, getOrganizersEntry } from '../../lib/organizers';
 import { avatarSrc } from '../../lib/avatar.ts';
 import '../../styles/pages/simple-page.css';
 
@@ -16,30 +16,33 @@ type OrganizerExtras = {
 	country?: string;
 };
 
-const organizers = (await getCollection('organizers')).sort((a, b) => a.data.name.localeCompare(b.data.name));
+const entry = await getOrganizersEntry();
+const organizers = await getOrganizers();
 ---
 
-<Layout title="Organizers — securitynative" description="Volunteer organizers behind securitynative.">
+<Layout title="Organizers — securitynative" description={entry.data.description ?? 'Volunteer organizers behind securitynative.'}>
 	<section class="sn-intro">
-		<h1>Organizers</h1>
-		<p class="sn-muted">Volunteer profiles. Add more in <code>src/content/organizers</code>.</p>
+		<h1>{entry.data.title ?? 'Organizers'}</h1>
+		{entry.data.description ? <p class="sn-muted">{entry.data.description}</p> : null}
 	</section>
 
 	<section>
 		<SectionHeader title="Team" description="The people keeping the event welcoming and useful." />
 		<div class={["sn-grid", "sn-gridCards"].join(' ')}>
 			{organizers.map((o) => {
-				const extras = o.data as unknown as OrganizerExtras;
+				const extras = o as unknown as OrganizerExtras;
+				const href = o.sessionizeProfileUrl ?? `/organizers/${o.slug}`;
+				const meta = o.sessionizeProfileUrl ? 'Sessionize →' : 'Open →';
 				return (
 					<Card
-						href={`/organizers/${o.slug}`}
-						eyebrow={o.data.role ?? 'Organizer'}
-						title={o.data.name}
-						description={o.data.bio ?? ''}
-						meta="Open →"
+						href={href}
+						eyebrow={o.role ?? 'Organizer'}
+						title={o.name}
+						description={o.bio ?? ''}
+						meta={meta}
 					>
 						<img
-							src={avatarSrc(o.data.avatarPath, 'organizer')}
+							src={avatarSrc(o.avatarPath, 'organizer')}
 							alt=""
 							loading="lazy"
 							class="sn-cardAvatar"
@@ -49,7 +52,7 @@ const organizers = (await getCollection('organizers')).sort((a, b) => a.data.nam
 						<div style="margin-top: 10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
 							{extras.roleBadges?.length
 								? extras.roleBadges.map((b) => <ColorBadge label={b.label} color={b.color} />)
-								: <RoleBadges roles={o.data.roles?.length ? o.data.roles : o.data.role ? [o.data.role] : []} />}
+								: <RoleBadges roles={o.roles?.length ? o.roles : o.role ? [o.role] : []} />}
 						</div>
 					</Card>
 				);

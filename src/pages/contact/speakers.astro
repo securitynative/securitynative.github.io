@@ -5,7 +5,7 @@ import '../../styles/pages/contact-entity.css';
 import '../../styles/pages/home.css';
 ---
 
-<Layout title="Speakers — Contact — securitynative" description="Talk proposal form and speaker FAQ.">
+<Layout title="Speakers — Contact — securitynative" description="Submit a talk proposal via Sessionize.">
 	<section class="sn-intro">
 		<h1>Speakers</h1>
 		<p class="sn-muted">Share practical security ideas. We welcome first-time speakers.</p>
@@ -14,74 +14,16 @@ import '../../styles/pages/home.css';
 	<section class="sn-contactEntityPanel">
 		<h2>Propose a talk</h2>
 		<p class="sn-formNotice">
-			<strong>Template form:</strong> when you submit, we’ll open your email client with a pre-filled draft.
-			The more detail you include below, the faster we can help you (and the less back-and-forth we’ll need).
+			We collect talk submissions via Sessionize.
+			Please submit your proposal here:
 		</p>
-		<form id="contact-form-speakers" data-mailto="contact@securitynative.org" method="post" enctype="multipart/form-data" novalidate>
-			<!-- Honeypot for basic spam mitigation -->
-			<input type="text" name="_gotcha" aria-label="Leave this field empty" autocomplete="off" style="display:none!important" aria-hidden="true" tabindex="-1" />
-			<div class="sn-formGrid">
-				<div class="sn-field">
-					<label for="name">Your name</label>
-					<input id="name" name="name" required />
-				</div>
-				<div class="sn-field">
-					<label for="email">Email</label>
-					<input id="email" name="email" type="email" required />
-				</div>
-				<div class="sn-field">
-					<label for="company">Company / affiliation (optional)</label>
-					<input id="company" name="company" />
-				</div>
-				<div class="sn-field">
-					<label for="country">Country (optional)</label>
-					<input id="country" name="country" />
-				</div>
-
-				<div class={['sn-field', 'sn-fieldFull'].join(' ')}>
-					<label for="talkTitle">Talk title</label>
-					<input id="talkTitle" name="talkTitle" required />
-				</div>
-				<div class={['sn-field', 'sn-fieldFull'].join(' ')}>
-					<label for="abstract">Abstract</label>
-					<textarea id="abstract" name="abstract" placeholder="What attendees will learn, why it matters, and what you’ll show." required></textarea>
-				</div>
-				<div class="sn-field">
-					<label for="format">Format</label>
-					<select id="format" name="format">
-						<option value="talk">Talk</option>
-						<option value="workshop">Workshop</option>
-						<option value="lightning">Lightning</option>
-						<option value="panel">Panel</option>
-					</select>
-				</div>
-				<div class="sn-field">
-					<label for="duration">Desired duration (minutes)</label>
-					<input id="duration" name="duration" type="number" min="5" step="5" placeholder="25" />
-				</div>
-				<div class={['sn-field', 'sn-fieldFull'].join(' ')}>
-					<label for="links">Links (optional)</label>
-					<input id="links" name="links" placeholder="GitHub, blog post, references…" />
-				</div>
-			</div>
-
-			<!-- Status container (populated by JS) -->
-			<div id="contact-form-status" role="status" aria-live="polite" tabindex="-1" style="margin-top:12px;"></div>
-
-			<div class="sn-formActions">
-				<button class="sn-ctaPrimary" type="submit">Submit proposal</button>
-				<a class="sn-ctaSecondary" href="/contact">Back to contact</a>
-			</div>
-		</form>
-
-		<noscript>
-			<p class="sn-muted">JavaScript is disabled — you can still email us at <a href="mailto:contact@securitynative.org?subject=Talk%20proposal">contact@securitynative.org</a>. Please include your name, talk title, and a short abstract.</p>
-		</noscript>
-
 		<div class="sn-formActions">
-			<a class="sn-ctaSecondary" href="/contact/faq#faq-speakers">Read the speaker FAQ →</a>
+			<a class="sn-ctaPrimary" href="https://sessionize.com/securitynativeeurope/" rel="noopener noreferrer">Submit via Sessionize →</a>
+			<a class="sn-ctaSecondary" href="/contact">Back to contact</a>
 		</div>
 
-		<script is:inline type="module" src="/src/scripts/contactForm.client.ts"></script>
+		<div class="sn-formActions" style="margin-top: 14px;">
+			<a class="sn-ctaSecondary" href="/contact/faq#faq-speakers">Read the speaker FAQ →</a>
+		</div>
 	</section>
 </Layout>

@@ -116,7 +116,7 @@ const isRecapMode = status === 'past';
 			<div class="sn-eventMetaRow">
 				<span class="sn-eventChip"><span class="sn-eventChipK">Status</span><span class="sn-eventChipV"><Badge label={status} variant={statusVariantLocal(status)} /></span></span>
 				{event.data.edition ? <span class="sn-eventChip"><span class="sn-eventChipK">Edition</span><span class="sn-eventChipV">{event.data.edition}</span></span> : null}
-				{event.data.cfpOpen ? <span class="sn-eventChip"><span class="sn-eventChipK">CFP</span><span class="sn-eventChipV">Open</span></span> : null}
+				{event.data.cfsOpen ? <span class="sn-eventChip"><span class="sn-eventChipK">CFS</span><span class="sn-eventChipV">Open</span></span> : null}
 				{typeof event.data.capacity === 'number' ? <span class="sn-eventChip"><span class="sn-eventChipK">Capacity</span><span class="sn-eventChipV">{event.data.capacity}</span></span> : null}
 			</div>
 			<div class="sn-eventMetaRow">
@@ -128,7 +128,7 @@ const isRecapMode = status === 'past';
 		</div>
 	</section>
 
-	{!isRecapMode && (event.data.registrationUrl || event.data.ticketUrl || event.data.cfpUrl || event.data.scheduleUrl) ? (
+	{!isRecapMode && (event.data.registrationUrl || event.data.ticketUrl || event.data.cfsUrl || event.data.scheduleUrl) ? (
 		<section class="block">
 			<IconCard title="Actions" icon="ticket">
 				<p>Registration links, tickets, and important event pages.</p>
@@ -139,8 +139,8 @@ const isRecapMode = status === 'past';
 					{event.data.ticketUrl ? (
 						<a class="sn-button" href={event.data.ticketUrl} target="_blank" rel="noreferrer">Tickets</a>
 					) : null}
-					{event.data.cfpUrl ? (
-						<a class="sn-button" href={event.data.cfpUrl} target="_blank" rel="noreferrer">CFP</a>
+					{event.data.cfsUrl ? (
+						<a class="sn-button" href={event.data.cfsUrl} target="_blank" rel="noreferrer">CFS</a>
 					) : null}
 					{event.data.scheduleUrl ? (
 						<a class="sn-button" href={event.data.scheduleUrl} target="_blank" rel="noreferrer">Schedule</a>

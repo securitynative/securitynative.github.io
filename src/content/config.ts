@@ -70,22 +70,39 @@ const locations = defineCollection({
 		}),
 });
 
-const organizers = defineCollection({
+const organizersPage = defineCollection({
 	type: 'content',
 	schema: () =>
 		z.object({
-			name: z.string(),
-			role: z.string().optional(),
-			roles: z.array(z.string()).default([]),
-			country: z.string().optional(),
-			// GitHub-style role badges with colors (preferred)
-			roleBadges: z.array(badgeSchema).default([]),
-			badges: z.array(badgeSchema).default([]),
-			bio: z.string().optional(),
-			email: z.string().email().optional(),
-			social: socialSchema,
-			avatarPath: publicPath().optional(),
-			featured: z.boolean().default(false),
+			// Optional page metadata for the organizers index page
+			title: z.string().default('Organizers'),
+			description: z.string().optional(),
+
+			// Single source of truth: all organizers in one file
+			organizers: z
+				.array(
+					z.object({
+						// optional explicit slug to keep stable URLs
+						slug: z.string().min(1).optional(),
+						name: z.string(),
+						role: z.string().optional(),
+						roles: z.array(z.string()).default([]),
+						country: z.string().optional(),
+						roleBadges: z.array(badgeSchema).default([]),
+						badges: z.array(badgeSchema).default([]),
+						bio: z.string().optional(),
+						email: z.string().email().optional(),
+						social: socialSchema,
+						avatarPath: publicPath().optional(),
+						featured: z.boolean().default(false),
+
+						// Sessionize integration (link to profile)
+						sessionizeProfileUrl: z.string().url().optional(),
+						// If you prefer storing just an id
+						sessionizeSpeakerId: z.string().min(1).optional(),
+					}),
+				)
+				.default([]),
 		}),
 });
 
@@ -128,8 +145,8 @@ const events = defineCollection({
 
 			registrationUrl: z.string().url().optional(),
 			ticketUrl: z.string().url().optional(),
-			cfpUrl: z.string().url().optional(),
-			cfpOpen: z.boolean().default(false),
+			cfsUrl: z.string().url().optional(),
+			cfsOpen: z.boolean().default(false),
 			scheduleUrl: z.string().url().optional(),
 			sponsors: z
 				.array(
@@ -238,7 +255,7 @@ const news = defineCollection({
 export const collections = {
 	speakers,
 	locations,
-	organizers,
+	organizers: organizersPage,
 	events,
 	talks,
 	news,

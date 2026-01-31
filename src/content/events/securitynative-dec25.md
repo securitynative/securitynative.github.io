@@ -24,7 +24,7 @@ dateStart: 2025-12-16
 # status: upcoming # one of: upcoming | past | cancelled
 
 # Optional reference to a location entry
-location: locations/LIT_OIC
+location: locations/lit-oic
 
 # Optional event timezone (IANA name, e.g. "Europe/Berlin")
 timezone: "Europe/Vienna"
@@ -66,10 +66,10 @@ timePlan:
 # Optional URLs
 # registrationUrl: "https://example.com/register"
 # ticketUrl: "https://example.com/tickets"
-# cfpUrl: "https://example.com/cfp"
+# cfsUrl: "https://example.com/cfs"
 
 # Optional; defaults to false
-cfpOpen: false
+cfsOpen: false
 
 # Optional
 # scheduleUrl: "https://example.com/schedule"
