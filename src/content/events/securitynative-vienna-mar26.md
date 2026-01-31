@@ -22,7 +22,7 @@ cfsUrl: "https://sessionize.com/securitynativeeurope/"
 
 ## About this event
 
-We are incredible excited to bring the topic to Vienna, this time hosted by Dynatrace (🙏)
+We are incredible excited to bring the topic to Vienna, this time hosted by Dynatrace.
 
 ### "What can cloudnative do for Austrian Critical Infrastructure"?
 
